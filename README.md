@@ -262,6 +262,7 @@ Restaurant and menu information is used for demonstration purposes. FoodHub is n
 ⭐ If you find this project useful, consider starring the repository.
 
 
+
 ## 📸 Project Screenshots
 
 ### 1. Login Page
@@ -277,22 +278,22 @@ Restaurant and menu information is used for demonstration purposes. FoodHub is n
 ![Food Menu](screenshots/menu.png)
 
 ### 5. Shopping Cart
-![Shopping Cart](screenshots/cart.png)
+![Shopping Cart](screenshots/card.png)
 
 ### 6. Checkout Page
-![Checkout Page](screenshots/checkout.png)
+![Checkout Page](screenshots/chechOut.png)
 
 ### 7. Order Confirmation
-![Order Confirmation](screenshots/order-success.png)
+![Order Confirmation](screenshots/orderConform.png)
 
 ### 8. My Orders
-![My Orders](screenshots/my-orders.png)
+![My Orders](screenshots/myOrder.png)
 
 ### 9. Order Details
-![Order Details](screenshots/order-details.png)
+![Order Details](screenshots/orderDetails.png)
 
 ### 10. Order Tracking
-![Order Tracking](screenshots/tracking.png)
+![Order Tracking](screenshots/trackOrder.png)
 
 ### 11. Customer Profile
 ![Customer Profile](screenshots/profile.png)
