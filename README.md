@@ -260,3 +260,39 @@ FoodHub is an educational full-stack portfolio project demonstrating Java web de
 Restaurant and menu information is used for demonstration purposes. FoodHub is not affiliated with the listed restaurants.
 
 ⭐ If you find this project useful, consider starring the repository.
+
+
+## 📸 Project Screenshots
+
+### 1. Login Page
+![Login Page](screenshots/login.png)
+
+### 2. Registration Page
+![Registration Page](screenshots/register.png)
+
+### 3. Restaurant Homepage
+![Restaurant Homepage](screenshots/home.png)
+
+### 4. Food Menu
+![Food Menu](screenshots/menu.png)
+
+### 5. Shopping Cart
+![Shopping Cart](screenshots/cart.png)
+
+### 6. Checkout Page
+![Checkout Page](screenshots/checkout.png)
+
+### 7. Order Confirmation
+![Order Confirmation](screenshots/order-success.png)
+
+### 8. My Orders
+![My Orders](screenshots/my-orders.png)
+
+### 9. Order Details
+![Order Details](screenshots/order-details.png)
+
+### 10. Order Tracking
+![Order Tracking](screenshots/tracking.png)
+
+### 11. Customer Profile
+![Customer Profile](screenshots/profile.png)
