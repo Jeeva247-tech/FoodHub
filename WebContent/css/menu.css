@@ -1,0 +1,357 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f8f8f8;
+    color: #252525;
+}
+
+/* Navigation */
+
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 8%;
+    background: white;
+    box-shadow: 0 2px 8px #00000010;
+}
+
+.logo {
+    font-size: 30px;
+    font-weight: bold;
+    color: #fc8019;
+    text-decoration: none;
+}
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+}
+
+.nav-links a {
+    color: #333;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.nav-links a:hover {
+    color: #fc8019;
+}
+
+.nav-links button {
+    background: #fc8019;
+    color: white;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+/* Restaurant Banner */
+
+.restaurant-banner {
+    background: #252525;
+    color: white;
+    padding: 45px 12%;
+}
+
+.back-btn {
+    color: #fc8019;
+    text-decoration: none;
+    display: inline-block;
+    margin-bottom: 20px;
+}
+
+.restaurant-banner h1 {
+    font-size: 36px;
+    margin-bottom: 15px;
+}
+
+.restaurant-banner p {
+    color: #ddd;
+    margin-bottom: 10px;
+}
+
+.address {
+    font-size: 14px;
+}
+
+/* Menu Container */
+
+.menu-container {
+    max-width: 1000px;
+    margin: 35px auto;
+    padding: 0 20px;
+}
+
+.menu-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+.menu-heading h2 {
+    font-size: 27px;
+}
+
+#itemCount {
+    color: #777;
+}
+
+/* Search and Filter */
+
+#foodSearch {
+    width: 100%;
+    padding: 15px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 16px;
+    margin-bottom: 15px;
+    outline: none;
+}
+
+#foodSearch:focus {
+    border-color: #fc8019;
+}
+
+#categoryFilter {
+    padding: 12px 18px;
+    border: 1px solid #ddd;
+    border-radius: 7px;
+    background: white;
+    font-size: 15px;
+    margin-bottom: 25px;
+    cursor: pointer;
+}
+
+/* Food Cards */
+
+.menu-list {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.food-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    border: 1px solid #eee;
+    box-shadow: 0 3px 10px #00000006;
+    transition: 0.3s;
+}
+
+.food-card:hover {
+    box-shadow: 0 5px 18px #00000015;
+}
+
+.food-details {
+    flex: 1;
+    min-width: 0;
+}
+
+.category {
+    display: inline-block;
+    color: #fc8019;
+    background: #fff1e5;
+    padding: 5px 10px;
+    border-radius: 5px;
+    font-size: 12px;
+    margin-bottom: 10px;
+}
+
+.food-name {
+    font-size: 21px;
+    margin-bottom: 10px;
+}
+
+.price {
+    font-size: 18px;
+    margin-bottom: 12px;
+}
+
+.description {
+    color: #777;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* Food Image */
+
+.food-image {
+    width: 150px;
+    flex-shrink: 0;
+    text-align: center;
+}
+
+.food-image img {
+    width: 150px;
+    height: 115px;
+    object-fit: cover;
+    border-radius: 10px;
+}
+
+.add-btn {
+    width: 110px;
+    padding: 10px;
+    margin-top: 8px;
+    background: white;
+    color: #168b36;
+    border: 1px solid #168b36;
+    border-radius: 7px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.add-btn:hover {
+    background: #168b36;
+    color: white;
+}
+
+#noResults {
+    text-align: center;
+    padding: 35px;
+    color: #777;
+}
+
+/* Footer */
+
+footer {
+    background: #252525;
+    color: white;
+    text-align: center;
+    padding: 25px;
+    margin-top: 40px;
+}
+
+/* Mobile Responsive */
+
+@media (max-width: 600px) {
+
+    .navbar {
+        padding: 15px;
+    }
+
+    .logo {
+        font-size: 24px;
+    }
+
+    .nav-links {
+        gap: 10px;
+        font-size: 12px;
+    }
+
+    .restaurant-banner {
+        padding: 30px 20px;
+    }
+
+    .restaurant-banner h1 {
+        font-size: 26px;
+    }
+
+    .menu-heading h2 {
+        font-size: 20px;
+    }
+
+    .food-card {
+        padding: 15px;
+        gap: 10px;
+    }
+
+    .food-name {
+        font-size: 17px;
+    }
+
+    .food-image {
+        width: 105px;
+    }
+
+    .food-image img {
+        width: 105px;
+        height: 90px;
+    }
+
+    .add-btn {
+        width: 95px;
+    }
+}
+/* Add To Cart Form */
+
+.food-image form {
+    margin: 0;
+    padding: 0;
+}
+
+
+/* Cart Success Message */
+
+.cart-success {
+
+    background: #e8f8ee;
+    color: #16803d;
+    border: 1px solid #b7ebc6;
+    padding: 15px 20px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+
+/* Cart Error Message */
+
+.cart-error {
+
+    background: #fff0f0;
+    color: #c62828;
+    border: 1px solid #ffc5c5;
+    padding: 15px 20px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+[hidden] {
+    display: none !important;
+}
+/* Cart Navigation Button */
+
+.nav-links .cart-btn {
+    background: #fc8019;
+    color: white;
+    padding: 10px 22px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+.nav-links .cart-btn:hover {
+    background: #e66d08;
+    color: white;
+}
+
+
+/* View Cart Error Message Link */
+
+.cart-error a {
+    color: #c62828;
+    font-weight: bold;
+    margin-left: 10px;
+    text-decoration: underline;
+}

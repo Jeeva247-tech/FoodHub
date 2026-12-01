@@ -1,0 +1,409 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #ffffff;
+    color: #252525;
+}
+
+/* Main Container */
+
+.auth-container {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Left Side Banner */
+
+.auth-banner {
+    width: 50%;
+    background: linear-gradient(
+        145deg, #171717, #30241b
+    );
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 50px;
+}
+
+.banner-content {
+    width: 100%;
+    max-width: 480px;
+}
+
+.brand {
+    color: #fc8019;
+    font-size: 38px;
+    font-weight: 800;
+    margin-bottom: 30px;
+}
+
+/* Food Image */
+
+.banner-image {
+    width: 100%;
+    height: 280px;
+    object-fit: cover;
+    border-radius: 22px;
+    margin-bottom: 30px;
+    box-shadow: 0 15px 40px #00000050;
+}
+
+.banner-content h2 {
+    font-size: 48px;
+    line-height: 1.15;
+    margin-bottom: 18px;
+}
+
+.banner-content p {
+    color: #cccccc;
+    font-size: 17px;
+    line-height: 1.7;
+}
+
+/* Statistics */
+
+.statistics {
+    display: flex;
+    gap: 60px;
+    border-top: 1px solid #ffffff25;
+    padding-top: 25px;
+    margin-top: 30px;
+}
+
+.statistics h3 {
+    font-size: 32px;
+    color: #fc8019;
+    margin-bottom: 6px;
+}
+
+.statistics span {
+    color: #cccccc;
+    font-size: 14px;
+}
+
+/* Right Side */
+
+.auth-form-section {
+    width: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 45px;
+}
+
+.auth-form-box {
+    width: 100%;
+    max-width: 420px;
+    animation: fadeIn 0.6s ease;
+}
+
+.welcome-text {
+    display: block;
+    color: #fc8019;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 2px;
+    margin-bottom: 15px;
+}
+
+.auth-form-box h1 {
+    font-size: 38px;
+    margin-bottom: 12px;
+}
+
+.subtitle {
+    color: #777;
+    font-size: 15px;
+    line-height: 1.6;
+    margin-bottom: 35px;
+}
+
+/* Form Fields */
+
+.form-group {
+    margin-bottom: 22px;
+}
+
+.form-group label {
+    display: block;
+    font-size: 14px;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 16px;
+    border: 1px solid #dddddd;
+    border-radius: 9px;
+    font-size: 15px;
+    background: #fafafa;
+    outline: none;
+    transition: 0.2s;
+}
+
+.form-group input:focus {
+    background: white;
+    border-color: #fc8019;
+    box-shadow: 0 0 0 3px #fc801920;
+}
+
+/* Password Visibility */
+
+.password-box {
+    position: relative;
+}
+
+.password-box input {
+    padding-right: 75px;
+}
+
+.toggle-password {
+    position: absolute;
+    top: 50%;
+    right: 15px;
+    transform: translateY(-50%);
+    border: none;
+    background: transparent;
+    color: #fc8019;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+/* Submit Button */
+
+.auth-btn {
+    width: 100%;
+    padding: 17px;
+    border: none;
+    border-radius: 9px;
+    background: #fc8019;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 10px;
+    transition: 0.3s;
+}
+
+.auth-btn:hover {
+    background: #e96c08;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px #fc801940;
+}
+
+.auth-btn:active {
+    transform: translateY(0);
+}
+
+/* Register / Login Link */
+
+.switch-page {
+    margin-top: 25px;
+    text-align: center;
+    color: #777;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.switch-page a {
+    color: #fc8019;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.switch-page a:hover {
+    text-decoration: underline;
+}
+
+.secure-text {
+    margin-top: 30px;
+    padding-top: 20px;
+    border-top: 1px solid #eeeeee;
+    text-align: center;
+    font-size: 12px;
+    color: #999;
+}
+
+/* Animation */
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Tablet Responsive */
+
+@media (max-width: 900px) {
+
+    .auth-banner {
+        padding: 30px;
+    }
+
+    .banner-content h2 {
+        font-size: 36px;
+    }
+
+    .auth-form-section {
+        padding: 30px;
+    }
+
+    .auth-form-box h1 {
+        font-size: 30px;
+    }
+}
+
+/* Mobile Responsive */
+
+@media (max-width: 650px) {
+
+    .auth-container {
+        flex-direction: column;
+    }
+
+    .auth-banner {
+        width: 100%;
+        padding: 25px;
+    }
+
+    .brand {
+        font-size: 30px;
+        margin-bottom: 15px;
+    }
+
+    .banner-image {
+        height: 180px;
+        margin-bottom: 15px;
+    }
+
+    .banner-content h2 {
+        font-size: 28px;
+    }
+
+    .statistics {
+        display: none;
+    }
+
+    .auth-form-section {
+        width: 100%;
+        padding: 35px 25px;
+    }
+
+    .auth-form-box {
+        max-width: 100%;
+    }
+}
+
+/* Registration Page */
+
+.register-box {
+    max-width: 440px;
+}
+
+.register-box .form-group {
+    margin-bottom: 16px;
+}
+
+.register-box .subtitle {
+    margin-bottom: 25px;
+}
+
+/* Banner Features */
+
+.banner-features {
+    margin-top: 30px;
+    padding-top: 20px;
+    border-top: 1px solid #ffffff25;
+}
+
+.banner-features p {
+    color: #eeeeee;
+    font-size: 15px;
+    margin-bottom: 12px;
+}
+
+/* Password Hint */
+
+.password-hint {
+    display: block;
+    color: #888;
+    font-size: 12px;
+    margin-top: 7px;
+}
+
+/* Validation Error */
+
+.error-message {
+    background: #fff0f0;
+    color: #d32f2f;
+    border: 1px solid #ffcaca;
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 13px;
+    margin-bottom: 15px;
+}
+
+/* Mobile Responsive */
+
+@media (max-width: 650px) {
+
+    .banner-features {
+        display: none;
+    }
+
+    .register-box {
+        max-width: 100%;
+    }
+}
+/* Success Message */
+
+.success-message {
+    background: #edf8ef;
+    color: #168b36;
+    border: 1px solid #b7dfbf;
+    border-left: 4px solid #168b36;
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 25px;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.success-message strong {
+    display: block;
+    margin-bottom: 5px;
+}
+
+
+/* Error Message */
+
+.error-message {
+    background: #fff0f0;
+    color: #d32f2f;
+    border: 1px solid #ffcaca;
+    border-left: 4px solid #d32f2f;
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 14px;
+    line-height: 1.6;
+    margin-bottom: 20px;
+}
+
+.error-message[hidden] {
+    display: none;
+}

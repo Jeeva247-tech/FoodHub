@@ -1,0 +1,294 @@
+/* Global Styles */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f7f8fa;
+    color: #282c3f;
+}
+
+/* Navigation Bar */
+
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 8%;
+    background: #ffffff;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.logo {
+    font-size: 28px;
+    font-weight: bold;
+    color: #fc8019;
+    text-decoration: none;
+}
+
+.navbar nav {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+}
+
+.navbar nav a {
+    text-decoration: none;
+    color: #282c3f;
+    font-size: 15px;
+    font-weight: 600;
+    transition: 0.3s;
+}
+
+.navbar nav a:hover,
+.navbar nav .active-link {
+    color: #fc8019;
+}
+
+/* Main Container */
+
+.edit-profile-container {
+    max-width: 650px;
+    margin: 40px auto;
+    padding: 0 20px;
+}
+
+/* Back Link */
+
+.back-link {
+    display: inline-block;
+    color: #fc8019;
+    font-size: 14px;
+    font-weight: bold;
+    text-decoration: none;
+    margin-bottom: 25px;
+}
+
+.back-link:hover {
+    text-decoration: underline;
+}
+
+/* Edit Profile Card */
+
+.edit-profile-card {
+    background: #ffffff;
+    padding: 35px;
+    border-radius: 16px;
+    border: 1px solid #eeeeee;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.06);
+}
+
+/* Page Heading */
+
+.page-heading {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.profile-icon {
+    width: 75px;
+    height: 75px;
+    background: #fff1e5;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 35px;
+    margin: 0 auto 18px;
+}
+
+.page-heading h1 {
+    font-size: 28px;
+    margin-bottom: 10px;
+}
+
+.page-heading p {
+    font-size: 14px;
+    color: #686b78;
+}
+
+/* Form Styles */
+
+.edit-profile-form {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.form-group label {
+    font-size: 15px;
+    font-weight: 600;
+    color: #282c3f;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 14px 16px;
+    border: 1px solid #d4d5d9;
+    border-radius: 8px;
+    font-size: 15px;
+    color: #282c3f;
+    background: #ffffff;
+    outline: none;
+    transition: 0.3s;
+}
+
+.form-group input:focus {
+    border-color: #fc8019;
+    box-shadow: 0 0 0 3px rgba(252, 128, 25, 0.12);
+}
+
+.form-group input::placeholder {
+    color: #9ca3af;
+}
+
+.form-group small {
+    font-size: 12px;
+    color: #686b78;
+}
+
+/* Information Message */
+
+.info-message {
+    background: #fff7ed;
+    color: #9a3412;
+    border-left: 4px solid #fc8019;
+    padding: 15px;
+    border-radius: 6px;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+/* Error Message */
+
+.error-message {
+    background: #fee2e2;
+    color: #dc2626;
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+    padding: 14px;
+    margin-bottom: 25px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+/* Action Buttons */
+
+.form-actions {
+    display: flex;
+    gap: 15px;
+    margin-top: 5px;
+}
+
+.cancel-btn,
+.save-btn {
+    flex: 1;
+    padding: 15px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: bold;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.cancel-btn {
+    background: #ffffff;
+    color: #282c3f;
+    border: 1px solid #d4d5d9;
+}
+
+.cancel-btn:hover {
+    background: #f3f4f6;
+}
+
+.save-btn {
+    flex: 2;
+    background: #fc8019;
+    color: #ffffff;
+    border: 1px solid #fc8019;
+}
+
+.save-btn:hover {
+    background: #e87510;
+    border-color: #e87510;
+}
+
+a:focus-visible,
+button:focus-visible {
+    outline: 2px solid #fc8019;
+    outline-offset: 4px;
+}
+
+/* Footer */
+
+footer {
+    text-align: center;
+    padding: 25px;
+    margin-top: 40px;
+    color: #686b78;
+    font-size: 14px;
+}
+
+/* Mobile Responsive Design */
+
+@media (max-width: 600px) {
+
+    .navbar {
+        flex-direction: column;
+        gap: 18px;
+        padding: 18px 15px;
+    }
+
+    .navbar nav {
+        gap: 18px;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .navbar nav a {
+        font-size: 13px;
+    }
+
+    .edit-profile-container {
+        margin: 25px auto;
+        padding: 0 15px;
+    }
+
+    .edit-profile-card {
+        padding: 22px;
+    }
+
+    .page-heading h1 {
+        font-size: 24px;
+    }
+
+    .profile-icon {
+        width: 65px;
+        height: 65px;
+        font-size: 30px;
+    }
+
+    .form-actions {
+        flex-direction: column;
+    }
+
+    .cancel-btn,
+    .save-btn {
+        width: 100%;
+    }
+}

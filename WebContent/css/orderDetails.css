@@ -1,0 +1,603 @@
+/* Global Styles */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f7f8fa;
+    color: #282c3f;
+}
+
+/* Navigation Bar */
+
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 8%;
+    background: #ffffff;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.logo {
+    font-size: 30px;
+    font-weight: bold;
+    color: #fc8019;
+    text-decoration: none;
+}
+
+.navbar nav {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+}
+
+.navbar nav a {
+    text-decoration: none;
+    color: #282c3f;
+    font-weight: 600;
+    transition: 0.3s;
+}
+
+.navbar nav a:hover,
+.navbar nav .active-link {
+    color: #fc8019;
+}
+
+.user-name {
+    font-weight: bold;
+}
+
+/* Main Container */
+
+.details-container {
+    max-width: 1200px;
+    margin: 35px auto;
+    padding: 0 20px;
+}
+
+.back-link {
+    display: inline-block;
+    color: #fc8019;
+    text-decoration: none;
+    font-weight: 600;
+    margin-bottom: 25px;
+}
+
+.back-link:hover {
+    text-decoration: underline;
+}
+
+/* Page Heading */
+
+.page-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+.page-heading h1 {
+    font-size: 32px;
+    margin-bottom: 8px;
+}
+
+.page-heading p {
+    font-size: 14px;
+    color: #686b78;
+}
+
+/* Order Status Badges */
+
+.status-badge {
+    display: inline-block;
+    padding: 10px 18px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.placed {
+    background: #fff3cd;
+    color: #856404;
+}
+
+.confirmed {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.preparing {
+    background: #f3e8ff;
+    color: #7e22ce;
+}
+
+.out-for-delivery {
+    background: #cffafe;
+    color: #0e7490;
+}
+
+.delivered {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.cancelled {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+/* Main Layout */
+
+.details-layout {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr;
+    gap: 25px;
+    align-items: start;
+}
+
+.left-section,
+.right-section {
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+    min-width: 0;
+}
+
+.right-section {
+    position: sticky;
+    top: 110px;
+}
+
+/* Details Cards */
+
+.details-card {
+    background: #ffffff;
+    padding: 25px;
+    border-radius: 14px;
+    border: 1px solid #eeeeee;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+}
+
+.details-card h2 {
+    font-size: 21px;
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #eeeeee;
+}
+
+/* Restaurant Information */
+
+.restaurant-info h3 {
+    font-size: 23px;
+    margin-bottom: 10px;
+}
+
+.restaurant-info p {
+    color: #686b78;
+    font-size: 14px;
+    margin-bottom: 15px;
+}
+
+.restaurant-link {
+    display: inline-block;
+    color: #fc8019;
+    font-size: 14px;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.restaurant-link:hover {
+    text-decoration: underline;
+}
+
+/* Ordered Food Items */
+
+.food-card {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 20px 0;
+    border-bottom: 1px solid #eeeeee;
+}
+
+.food-card:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.food-image {
+    width: 100px;
+    height: 100px;
+    object-fit: cover;
+    border-radius: 10px;
+    flex-shrink: 0;
+}
+
+.food-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.food-info h3 {
+    font-size: 18px;
+    margin-bottom: 10px;
+    overflow-wrap: anywhere;
+}
+
+.food-info p {
+    color: #686b78;
+    font-size: 14px;
+    margin-bottom: 7px;
+}
+
+.food-subtotal {
+    font-size: 18px;
+    font-weight: bold;
+    color: #fc8019;
+    white-space: nowrap;
+}
+
+/* Delivery and Payment Details */
+
+.detail-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+    margin-bottom: 20px;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.detail-row:last-child {
+    margin-bottom: 0;
+}
+
+.detail-row span {
+    color: #686b78;
+    flex-shrink: 0;
+}
+
+.detail-row strong {
+    text-align: right;
+    overflow-wrap: anywhere;
+    min-width: 0;
+}
+
+.payment-status {
+    color: #b7791f;
+}
+
+/* Bill Details */
+
+.bill-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 20px;
+    font-size: 15px;
+}
+
+.bill-row span {
+    color: #686b78;
+}
+
+.grand-total {
+    border-top: 2px dashed #dddddd;
+    padding-top: 20px;
+    margin-top: 20px;
+    margin-bottom: 0;
+}
+
+.grand-total span {
+    font-size: 18px;
+    font-weight: bold;
+    color: #282c3f;
+}
+
+.grand-total strong {
+    color: #fc8019;
+    font-size: 25px;
+}
+
+/* Action Buttons */
+
+.action-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.track-btn,
+.cancel-btn,
+.reorder-btn,
+.back-btn {
+    display: block;
+    width: 100%;
+    padding: 15px 20px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: bold;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.track-btn,
+.reorder-btn,
+.back-btn {
+    background: #fc8019;
+    color: #ffffff;
+    border: 1px solid #fc8019;
+}
+
+.track-btn:hover,
+.reorder-btn:hover,
+.back-btn:hover {
+    background: #e66f0e;
+}
+
+.cancel-btn {
+    background: #ffffff;
+    color: #dc2626;
+    border: 1px solid #dc2626;
+}
+
+.cancel-btn:hover {
+    background: #dc2626;
+    color: #ffffff;
+}
+
+/* Disabled Buttons */
+
+.track-btn:disabled,
+.cancel-btn:disabled,
+.reorder-btn:disabled {
+    background: #e5e7eb;
+    color: #9ca3af;
+    border: 1px solid #e5e7eb;
+    cursor: not-allowed;
+}
+
+/* Footer */
+
+footer {
+    text-align: center;
+    padding: 25px;
+    margin-top: 40px;
+    color: #686b78;
+    font-size: 14px;
+}
+
+/* Tablet Responsive Design */
+
+@media (max-width: 900px) {
+
+    .details-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .right-section {
+        position: static;
+    }
+
+    .navbar {
+        padding: 18px 4%;
+    }
+
+    .navbar nav {
+        gap: 15px;
+    }
+}
+
+/* Mobile Responsive Design */
+
+@media (max-width: 600px) {
+
+    .navbar {
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .navbar nav {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 15px;
+        font-size: 13px;
+    }
+
+    .logo {
+        font-size: 26px;
+    }
+
+    .details-container {
+        margin: 25px auto;
+        padding: 0 12px;
+    }
+
+    .page-heading {
+        flex-wrap: wrap;
+    }
+
+    .page-heading h1 {
+        font-size: 25px;
+    }
+
+    .details-card {
+        padding: 18px;
+    }
+
+    .details-card h2 {
+        font-size: 19px;
+    }
+
+    .food-card {
+        gap: 12px;
+    }
+
+    .food-image {
+        width: 70px;
+        height: 70px;
+    }
+
+    .food-info h3 {
+        font-size: 15px;
+    }
+
+    .food-info p {
+        font-size: 12px;
+    }
+
+    .food-subtotal {
+        font-size: 15px;
+    }
+
+    .detail-row {
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .detail-row strong {
+        text-align: left;
+    }
+
+    .grand-total strong {
+        font-size: 22px;
+    }
+}
+#cancelOrderForm {
+    width: 100%;
+}
+
+.cancel-btn {
+    width: 100%;
+    cursor: pointer;
+}
+
+.cancel-error {
+    background: #fee2e2;
+    color: #dc2626;
+    border: 1px solid #fecaca;
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    font-weight: 600;
+}
+/* Cancel Order Confirmation Popup */
+
+.cancel-popup {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    width: 420px;
+    max-width: 90%;
+    border: none;
+    border-radius: 16px;
+    padding: 30px;
+    background: #ffffff;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+}
+
+.cancel-popup::backdrop {
+    background: rgba(0, 0, 0, 0.5);
+}
+
+.cancel-popup-content {
+    text-align: center;
+}
+
+.cancel-popup-icon {
+    width: 70px;
+    height: 70px;
+    margin: 0 auto 20px;
+    background: #fee2e2;
+    color: #dc2626;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 35px;
+}
+
+.cancel-popup-content h2 {
+    font-size: 25px;
+    color: #282c3f;
+    margin-bottom: 15px;
+}
+
+.cancel-popup-content p {
+    font-size: 15px;
+    color: #686b78;
+    line-height: 1.6;
+    margin-bottom: 12px;
+}
+
+.cancel-warning {
+    display: block;
+    color: #dc2626;
+    font-size: 13px;
+    margin-bottom: 25px;
+}
+
+/* Popup Buttons */
+
+.cancel-popup-buttons {
+    display: flex;
+    gap: 12px;
+}
+
+.keep-order-btn,
+.confirm-cancel-btn {
+    flex: 1;
+    padding: 13px 15px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.keep-order-btn {
+    background: #ffffff;
+    color: #282c3f;
+    border: 1px solid #d1d5db;
+}
+
+.keep-order-btn:hover {
+    background: #f3f4f6;
+}
+
+.confirm-cancel-btn {
+    background: #dc2626;
+    color: #ffffff;
+    border: 1px solid #dc2626;
+}
+
+.confirm-cancel-btn:hover {
+    background: #b91c1c;
+}
+
+/* Mobile Responsive */
+
+@media (max-width: 480px) {
+
+    .cancel-popup {
+        padding: 22px;
+    }
+
+    .cancel-popup-buttons {
+        flex-direction: column;
+    }
+}

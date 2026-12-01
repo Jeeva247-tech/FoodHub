@@ -1,0 +1,388 @@
+/* Global Styles */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f7f8fa;
+    color: #282c3f;
+}
+
+/* Navigation Bar */
+
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 8%;
+    background: #ffffff;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.logo {
+    font-size: 28px;
+    font-weight: bold;
+    color: #fc8019;
+    text-decoration: none;
+}
+
+.navbar nav {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+}
+
+.navbar nav a {
+    text-decoration: none;
+    color: #282c3f;
+    font-weight: 600;
+}
+
+.navbar nav a:hover {
+    color: #fc8019;
+}
+
+.navbar nav span {
+    font-weight: 600;
+}
+
+/* Main Container */
+
+.success-container {
+    max-width: 800px;
+    margin: 40px auto;
+    padding: 0 20px;
+}
+
+/* Success Header */
+
+.success-header {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+.success-icon {
+    width: 90px;
+    height: 90px;
+    margin: 0 auto 20px;
+    background: #e8f8ee;
+    color: #219653;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 48px;
+    animation: popIn 0.5s ease;
+}
+
+@keyframes popIn {
+    from {
+        transform: scale(0.5);
+        opacity: 0;
+    }
+
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+.success-header h1 {
+    font-size: 30px;
+    margin-bottom: 12px;
+}
+
+.success-header p {
+    color: #686b78;
+    font-size: 16px;
+    line-height: 1.6;
+}
+
+.status-badge {
+    display: inline-block;
+    margin-top: 15px;
+    padding: 8px 18px;
+    background: #e8f8ee;
+    color: #219653;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+/* Details Cards */
+
+.details-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 25px;
+    margin-bottom: 20px;
+    box-shadow: 0 3px 15px rgba(0, 0, 0, 0.05);
+}
+
+.details-card h2 {
+    font-size: 21px;
+    margin-bottom: 18px;
+}
+
+.restaurant-count {
+    color: #686b78;
+    font-size: 14px;
+    margin-bottom: 15px;
+}
+
+/* Individual Orders */
+
+.order-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 0;
+    border-bottom: 1px solid #eeeeee;
+    gap: 15px;
+}
+
+.order-row:last-child {
+    border-bottom: none;
+}
+
+.order-row h3 {
+    font-size: 17px;
+    margin-bottom: 8px;
+}
+
+.order-row p {
+    color: #686b78;
+    font-size: 14px;
+    margin-bottom: 10px;
+}
+
+.order-status {
+    display: inline-block;
+    background: #e8f8ee;
+    color: #219653;
+    padding: 5px 10px;
+    border-radius: 5px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.order-price {
+    font-size: 18px;
+    white-space: nowrap;
+}
+
+/* Delivery Details */
+
+.delivery-details p {
+    font-size: 15px;
+    color: #686b78;
+    line-height: 1.8;
+    margin-bottom: 12px;
+    overflow-wrap: anywhere;
+}
+
+.delivery-details p:last-child {
+    margin-bottom: 0;
+}
+
+.delivery-details strong {
+    color: #282c3f;
+}
+
+/* Payment Summary */
+
+.bill-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+    gap: 15px;
+    font-size: 15px;
+}
+
+.bill-row span {
+    color: #686b78;
+}
+
+.payment-status {
+    background: #fff3dc;
+    color: #b7791f !important;
+    padding: 5px 12px;
+    border-radius: 5px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.grand-total {
+    border-top: 2px dashed #dddddd;
+    padding-top: 20px;
+    margin-top: 20px;
+    margin-bottom: 0;
+    font-size: 21px;
+}
+
+.grand-total strong:last-child {
+    color: #fc8019;
+}
+
+/* Action Buttons */
+
+.action-buttons {
+    display: flex;
+    gap: 15px;
+    margin-top: 25px;
+}
+
+.home-btn,
+.track-btn {
+    flex: 1;
+    padding: 16px 20px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: bold;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.home-btn {
+    background: #fc8019;
+    color: #ffffff;
+    border: 2px solid #fc8019;
+}
+
+.home-btn:hover {
+    background: #e66f0d;
+    border-color: #e66f0d;
+    transform: translateY(-2px);
+}
+
+.track-btn {
+    background: #ffffff;
+    color: #fc8019;
+    border: 2px solid #fc8019;
+}
+
+.track-btn:hover:not(:disabled) {
+    background: #fc8019;
+    color: #ffffff;
+}
+
+.track-btn:disabled {
+    background: #e5e7eb;
+    color: #999999;
+    border-color: #e5e7eb;
+    cursor: not-allowed;
+}
+
+/* Footer */
+
+footer {
+    text-align: center;
+    padding: 25px 15px;
+    color: #686b78;
+    font-size: 14px;
+}
+
+/* Mobile Responsive Design */
+
+@media (max-width: 600px) {
+
+    .navbar {
+        padding: 16px 20px;
+    }
+
+    .logo {
+        font-size: 23px;
+    }
+
+    .navbar nav {
+        gap: 12px;
+        font-size: 13px;
+    }
+
+    .success-container {
+        margin: 25px auto;
+        padding: 0 15px;
+    }
+
+    .success-header h1 {
+        font-size: 24px;
+    }
+
+    .success-header p {
+        font-size: 14px;
+    }
+
+    .success-icon {
+        width: 75px;
+        height: 75px;
+        font-size: 38px;
+    }
+
+    .details-card {
+        padding: 20px;
+    }
+
+    .details-card h2 {
+        font-size: 19px;
+    }
+
+    .action-buttons {
+        flex-direction: column;
+    }
+
+    .grand-total {
+        font-size: 18px;
+    }
+}
+.my-orders-btn {
+    display: inline-block;
+    background: #ffffff;
+    color: #fc8019;
+    border: 1px solid #fc8019;
+    padding: 14px 25px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: bold;
+    text-decoration: none;
+    text-align: center;
+    transition: 0.3s;
+}
+
+.my-orders-btn:hover {
+    background: #fc8019;
+    color: #ffffff;
+}
+.my-orders-btn {
+    display: inline-block;
+    background: #ffffff;
+    color: #fc8019;
+    border: 1px solid #fc8019;
+    padding: 14px 25px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: bold;
+    text-decoration: none;
+    text-align: center;
+    transition: 0.3s;
+}
+
+.my-orders-btn:hover {
+    background: #fc8019;
+    color: #ffffff;
+}
+
+@media (max-width: 600px) {
+    .my-orders-btn {
+        width: 100%;
+    }
+}

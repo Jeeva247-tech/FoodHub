@@ -1,0 +1,34 @@
+# Compiled Java files
+*.class
+WebContent/WEB-INF/classes/
+
+# Build files
+build/
+target/
+out/
+*.war
+
+# VS Code settings
+.vscode/
+
+# Sensitive files
+.env
+.env.*
+!.env.example
+db.properties
+secrets.properties
+
+# Log files
+*.log
+logs/
+
+# Temporary files
+*.tmp
+*.bak
+work/
+temp/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+desktop.ini
