@@ -8,8 +8,6 @@ import java.sql.Statement;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
-import java.util.LinkedHashMap;
 
 import java.math.BigDecimal;
 
@@ -20,11 +18,12 @@ import model.OrderItem;
 
 public class OrderDAOImpl implements OrderDAO {
 
-    // 1. Place Order
+    // 1. Place Order From Selected Restaurant Cart
 
     @Override
     public List<Integer> placeOrder(
             int userId,
+            int cartId,
             String customerName,
             String customerPhone,
             String deliveryAddress,
@@ -32,9 +31,20 @@ public class OrderDAOImpl implements OrderDAO {
 
         List<Integer> orderIds = new ArrayList<>();
 
+        if (userId <= 0 || cartId <= 0) {
+            return orderIds;
+        }
+
+        // Currently only Cash on Delivery is supported
+
+        if (!"COD".equals(paymentMethod)) {
+            return orderIds;
+        }
+
         String cartSql =
-            "SELECT cart_id FROM cart "
-            + "WHERE user_id = ? FOR UPDATE";
+            "SELECT restaurant_id FROM cart "
+            + "WHERE cart_id = ? AND user_id = ? "
+            + "FOR UPDATE";
 
         String cartItemsSql =
             "SELECT ci.menu_id, ci.quantity, "
@@ -42,7 +52,7 @@ public class OrderDAOImpl implements OrderDAO {
             + "FROM cart_items ci "
             + "JOIN menu m ON ci.menu_id = m.menu_id "
             + "WHERE ci.cart_id = ? "
-            + "ORDER BY m.restaurant_id, ci.cart_item_id "
+            + "ORDER BY ci.cart_item_id "
             + "FOR UPDATE";
 
         String orderSql =
@@ -68,39 +78,46 @@ public class OrderDAOImpl implements OrderDAO {
                 return orderIds;
             }
 
+            // Start transaction
+
             con.setAutoCommit(false);
 
             try {
 
-                // Get customer's cart ID
+                int restaurantId = 0;
 
-                int cartId = 0;
+                // Verify cart ownership
 
                 try (PreparedStatement ps =
                         con.prepareStatement(cartSql)) {
 
-                    ps.setInt(1, userId);
+                    ps.setInt(1, cartId);
+                    ps.setInt(2, userId);
 
                     try (ResultSet rs = ps.executeQuery()) {
 
                         if (rs.next()) {
 
-                            cartId = rs.getInt("cart_id");
+                            restaurantId =
+                                rs.getInt("restaurant_id");
                         }
                     }
                 }
 
-                if (cartId == 0) {
+                // Cart does not exist or belongs to another user
+
+                if (restaurantId <= 0) {
 
                     con.rollback();
 
                     return orderIds;
                 }
 
-                // Group cart items by restaurant
+                // Store selected restaurant food items
 
-                Map<Integer, List<OrderItem>> restaurantItems =
-                    new LinkedHashMap<>();
+                List<OrderItem> items = new ArrayList<>();
+
+                BigDecimal itemTotal = BigDecimal.ZERO;
 
                 try (PreparedStatement ps =
                         con.prepareStatement(cartItemsSql)) {
@@ -114,7 +131,7 @@ public class OrderDAOImpl implements OrderDAO {
                             int menuId =
                                 rs.getInt("menu_id");
 
-                            int restaurantId =
+                            int menuRestaurantId =
                                 rs.getInt("restaurant_id");
 
                             int quantity =
@@ -126,11 +143,27 @@ public class OrderDAOImpl implements OrderDAO {
                             boolean available =
                                 rs.getBoolean("is_available");
 
-                            if (!available || quantity <= 0) {
+                            // Verify restaurant consistency
+
+                            if (menuRestaurantId != restaurantId) {
 
                                 throw new SQLException(
-                                    "Invalid or unavailable menu item");
+                                    "Restaurant mismatch");
                             }
+
+                            // Validate food availability and quantity
+
+                            if (!available ||
+                                quantity <= 0 ||
+                                quantity > 99 ||
+                                price == null ||
+                                price.signum() < 0) {
+
+                                throw new SQLException(
+                                    "Invalid or unavailable food item");
+                            }
+
+                            // Create order item object
 
                             OrderItem item = new OrderItem(
                                 0,
@@ -139,183 +172,155 @@ public class OrderDAOImpl implements OrderDAO {
                                 price
                             );
 
-                            if (!restaurantItems.containsKey(
-                                    restaurantId)) {
+                            items.add(item);
 
-                                restaurantItems.put(
-                                    restaurantId,
-                                    new ArrayList<>());
-                            }
+                            // Calculate item total
 
-                            restaurantItems.get(
-                                restaurantId).add(item);
+                            itemTotal = itemTotal.add(
+                                item.getSubtotal());
                         }
                     }
                 }
 
-                // Check empty cart
+                // Check whether selected cart is empty
 
-                if (restaurantItems.isEmpty()) {
+                if (items.isEmpty()) {
 
                     con.rollback();
 
                     return orderIds;
                 }
 
-                // Split Rs.40 delivery fee among restaurants
+                // Calculate delivery fee
 
-                int restaurantCount = restaurantItems.size();
+                BigDecimal deliveryFee =
+                    BigDecimal.valueOf(40);
 
-                int feeInPaise = 4000;
+                // Calculate final order amount
 
-                int feePerRestaurant =
-                    feeInPaise / restaurantCount;
+                BigDecimal totalAmount =
+                    itemTotal.add(deliveryFee);
 
-                int remainingPaise =
-                    feeInPaise % restaurantCount;
+                int orderId = 0;
 
-                // Create separate order for each restaurant
+                // Insert single restaurant order
 
-                for (Map.Entry<Integer, List<OrderItem>> entry
-                        : restaurantItems.entrySet()) {
+                try (PreparedStatement ps =
+                        con.prepareStatement(
+                            orderSql,
+                            Statement.RETURN_GENERATED_KEYS)) {
 
-                    int restaurantId = entry.getKey();
+                    ps.setInt(1, userId);
 
-                    List<OrderItem> items = entry.getValue();
+                    ps.setInt(2, restaurantId);
 
-                    BigDecimal itemTotal = BigDecimal.ZERO;
+                    ps.setBigDecimal(3, totalAmount);
+
+                    ps.setString(4, deliveryAddress);
+
+                    ps.setString(5, paymentMethod);
+
+                    ps.setString(6, customerName);
+
+                    ps.setString(7, customerPhone);
+
+                    ps.setBigDecimal(8, deliveryFee);
+
+                    int rows = ps.executeUpdate();
+
+                    if (rows != 1) {
+
+                        throw new SQLException(
+                            "Order insertion failed");
+                    }
+
+                    // Retrieve generated order ID
+
+                    try (ResultSet rs =
+                            ps.getGeneratedKeys()) {
+
+                        if (rs.next()) {
+
+                            orderId = rs.getInt(1);
+                        }
+                    }
+                }
+
+                if (orderId <= 0) {
+
+                    throw new SQLException(
+                        "Order ID generation failed");
+                }
+
+                // Insert food items into order_items
+
+                try (PreparedStatement ps =
+                        con.prepareStatement(orderItemSql)) {
 
                     for (int i = 0; i < items.size(); i++) {
 
-                        itemTotal = itemTotal.add(
-                            items.get(i).getSubtotal());
-                    }
+                        OrderItem item = items.get(i);
 
-                    int currentFee = feePerRestaurant;
+                        ps.setInt(1, orderId);
 
-                    if (remainingPaise > 0) {
+                        ps.setInt(2, item.getMenuId());
 
-                        currentFee++;
+                        ps.setInt(3, item.getQuantity());
 
-                        remainingPaise--;
-                    }
+                        ps.setBigDecimal(
+                            4, item.getPrice());
 
-                    BigDecimal deliveryFee =
-                        BigDecimal.valueOf(currentFee, 2);
-
-                    BigDecimal totalAmount =
-                        itemTotal.add(deliveryFee);
-
-                    int orderId = 0;
-
-                    // Insert order
-
-                    try (PreparedStatement ps =
-                            con.prepareStatement(
-                                orderSql,
-                                Statement.RETURN_GENERATED_KEYS)) {
-
-                        ps.setInt(1, userId);
-
-                        ps.setInt(2, restaurantId);
-
-                        ps.setBigDecimal(3, totalAmount);
-
-                        ps.setString(4, deliveryAddress);
-
-                        ps.setString(5, paymentMethod);
-
-                        ps.setString(6, customerName);
-
-                        ps.setString(7, customerPhone);
-
-                        ps.setBigDecimal(8, deliveryFee);
+                        ps.setBigDecimal(
+                            5, item.getSubtotal());
 
                         int rows = ps.executeUpdate();
 
                         if (rows != 1) {
 
                             throw new SQLException(
-                                "Order insertion failed");
-                        }
-
-                        try (ResultSet rs =
-                                ps.getGeneratedKeys()) {
-
-                            if (rs.next()) {
-
-                                orderId = rs.getInt(1);
-                            }
+                                "Order item insertion failed");
                         }
                     }
-
-                    if (orderId == 0) {
-
-                        throw new SQLException(
-                            "Order ID generation failed");
-                    }
-
-                    // Insert order items
-
-                    try (PreparedStatement ps =
-                            con.prepareStatement(orderItemSql)) {
-
-                        for (int i = 0; i < items.size(); i++) {
-
-                            OrderItem item = items.get(i);
-
-                            ps.setInt(1, orderId);
-
-                            ps.setInt(2, item.getMenuId());
-
-                            ps.setInt(3, item.getQuantity());
-
-                            ps.setBigDecimal(
-                                4, item.getPrice());
-
-                            ps.setBigDecimal(
-                                5, item.getSubtotal());
-
-                            int rows = ps.executeUpdate();
-
-                            if (rows != 1) {
-
-                                throw new SQLException(
-                                    "Order item insertion failed");
-                            }
-                        }
-                    }
-
-                    orderIds.add(orderId);
                 }
 
-                // Clear cart after successful order placement
+                // Clear only selected restaurant cart
 
                 try (PreparedStatement ps =
                         con.prepareStatement(clearCartSql)) {
 
                     ps.setInt(1, cartId);
 
-                    ps.executeUpdate();
+                    int deletedRows = ps.executeUpdate();
+
+                    if (deletedRows != items.size()) {
+
+                        throw new SQLException(
+                            "Cart items changed during checkout");
+                    }
                 }
 
                 // Commit transaction
 
                 con.commit();
 
-                System.out.println(
-                    "Orders placed successfully: " + orderIds);
+                orderIds.add(orderId);
 
             } catch (SQLException | RuntimeException e) {
 
                 orderIds.clear();
 
-                con.rollback();
+                // Roll back all changes if order fails
+
+                try {
+
+                    con.rollback();
+
+                } catch (SQLException rollbackError) {
+
+                    e.addSuppressed(rollbackError);
+                }
 
                 e.printStackTrace();
-
-                System.out.println(
-                    "Order failed. Transaction rolled back!");
             }
 
         } catch (SQLException e) {
@@ -468,7 +473,7 @@ public class OrderDAOImpl implements OrderDAO {
     }
 
 
-    // 5. Get Order Items - Newly Updated Method
+    // 5. Get Individual Order Items
 
     @Override
     public List<OrderItem> getOrderItems(
@@ -525,12 +530,8 @@ public class OrderDAOImpl implements OrderDAO {
                         item.setSubtotal(
                             rs.getBigDecimal("subtotal"));
 
-                        // Newly added food name
-
                         item.setItemName(
                             rs.getString("item_name"));
-
-                        // Newly added food image
 
                         item.setImage(
                             rs.getString("image"));
@@ -590,9 +591,7 @@ public class OrderDAOImpl implements OrderDAO {
 
                 ps.setInt(3, restaurantId);
 
-                int rows = ps.executeUpdate();
-
-                return rows > 0;
+                return ps.executeUpdate() > 0;
             }
 
         } catch (SQLException e) {
@@ -652,39 +651,40 @@ public class OrderDAOImpl implements OrderDAO {
 
         return order;
     }
+
+
+    // 8. Cancel Customer Order
+
     @Override
-public boolean cancelOrder(int orderId, int userId) {
+    public boolean cancelOrder(int orderId, int userId) {
 
-    String sql = "UPDATE orders SET order_status = 'CANCELLED' "
-               + "WHERE order_id = ? AND user_id = ? "
-               + "AND order_status = 'PLACED'";
+        String sql =
+            "UPDATE orders SET order_status = 'CANCELLED' "
+            + "WHERE order_id = ? AND user_id = ? "
+            + "AND order_status = 'PLACED'";
 
-    try (Connection con = DBConnection.getConnection()) {
+        try (Connection con = DBConnection.getConnection()) {
 
-        if (con == null) {
-            return false;
-        }
+            if (con == null) {
 
-        try (PreparedStatement ps = con.prepareStatement(sql)) {
-
-            ps.setInt(1, orderId);
-            ps.setInt(2, userId);
-
-            int rows = ps.executeUpdate();
-
-            if (rows > 0) {
-
-                System.out.println("Order cancelled successfully!");
-
-                return true;
+                return false;
             }
+
+            try (PreparedStatement ps =
+                    con.prepareStatement(sql)) {
+
+                ps.setInt(1, orderId);
+
+                ps.setInt(2, userId);
+
+                return ps.executeUpdate() > 0;
+            }
+
+        } catch (SQLException e) {
+
+            e.printStackTrace();
         }
 
-    } catch (SQLException e) {
-
-        e.printStackTrace();
+        return false;
     }
-
-    return false;
-}
 }

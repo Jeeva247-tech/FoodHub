@@ -24,6 +24,8 @@
 <%
     String contextPath = request.getContextPath();
 
+    response.setHeader("Cache-Control", "no-store");
+
     // Check customer login
 
     if (session.getAttribute("userId") == null) {
@@ -35,18 +37,31 @@
     String userName =
         (String) session.getAttribute("userName");
 
+    String csrfToken =
+        (String) session.getAttribute("csrfToken");
+
+
     // Receive orders from MyOrdersServlet
 
     List<Order> orders =
         (List<Order>) request.getAttribute("orders");
-
-    // Prevent direct access to JSP
 
     if (orders == null) {
 
         response.sendRedirect(contextPath + "/myOrders");
         return;
     }
+
+
+    // Retrieve Reorder error message
+
+    String reorderError =
+        (String) session.getAttribute("reorderError");
+
+    session.removeAttribute("reorderError");
+
+
+    // Order statistics
 
     Integer totalOrders =
         (Integer) request.getAttribute("totalOrders");
@@ -59,6 +74,7 @@
 
     Integer cancelledOrders =
         (Integer) request.getAttribute("cancelledOrders");
+
 
     // Format order date
 
@@ -76,10 +92,10 @@
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
 
-    <title>FoodHub | My Orders</title>
+    <title>My Orders | FoodHub</title>
 
     <link rel="stylesheet"
-          href="<%= contextPath %>/css/myOrders.css?v=1">
+          href="<%= contextPath %>/css/myOrders.css?v=4">
 
 </head>
 
@@ -92,25 +108,27 @@
         <a href="<%= contextPath %>/restaurants"
            class="logo">
 
-            FoodHub
+            FoodHub<span>.</span>
 
         </a>
 
-        <nav>
+        <nav class="nav-links"
+             aria-label="Main navigation">
 
             <a href="<%= contextPath %>/restaurants">
                 Home
             </a>
 
             <a href="<%= contextPath %>/myOrders"
-               class="active-link">
+               class="active-link"
+               aria-current="page">
 
                 My Orders
 
             </a>
 
-            <a href="<%= contextPath %>/cart">
-                Cart
+            <a href="<%= contextPath %>/profile">
+                My Profile
             </a>
 
             <span class="user-name">
@@ -119,24 +137,32 @@
 
             </span>
 
+            <a href="<%= contextPath %>/cart"
+               class="cart-link">
+
+                &#128722; My Carts
+
+            </a>
+
         </nav>
 
     </header>
 
+
     <!-- Main Container -->
 
     <main class="orders-container">
-        <% if ("true".equals(request.getParameter("cancelled"))) { %>
 
-    <div class="cancel-success">
 
-        Your order has been cancelled successfully!
-
-    </div>
-
-<% } %>
+        <!-- Compact Page Heading -->
 
         <div class="page-heading">
+
+            <span class="section-label">
+
+                YOUR FOOD JOURNEY
+
+            </span>
 
             <h1>My Orders</h1>
 
@@ -144,152 +170,352 @@
 
         </div>
 
+
+        <!-- Cancellation Success Message -->
+
+        <% if ("true".equals(
+               request.getParameter("cancelled"))) { %>
+
+            <div class="cancel-success" role="status">
+
+                &#10003; Your order has been cancelled successfully!
+
+            </div>
+
+        <% } %>
+
+
+        <!-- Review Success Message -->
+
+        <% if ("true".equals(
+               request.getParameter("reviewed"))) { %>
+
+            <div class="review-success" role="status">
+
+                <strong>
+
+                    &#10003; Review submitted successfully!
+
+                </strong>
+
+                <p>
+
+                    Thank you for sharing your food experience.
+
+                </p>
+
+            </div>
+
+        <% } %>
+
+
+        <!-- Review Error Message -->
+
+        <% if ("notDelivered".equals(
+               request.getParameter("error"))) { %>
+
+            <div class="reorder-error" role="alert">
+
+                You can only review delivered orders.
+
+            </div>
+
+        <% } %>
+
+
+        <!-- Reorder Error Message -->
+
+        <% if (reorderError != null &&
+               !reorderError.isEmpty()) { %>
+
+            <div class="reorder-error" role="alert">
+
+                <%= escapeHtml(reorderError) %>
+
+            </div>
+
+        <% } %>
+
+
         <!-- Order Statistics -->
 
-        <section class="stats-grid">
+        <section class="stats-grid"
+                 aria-label="Order statistics">
+
+
+            <!-- Total Orders -->
 
             <div class="stat-card total-stat">
 
-                <h3>Total Orders</h3>
+                <div class="stat-icon"
+                     aria-hidden="true">
 
-                <strong><%= totalOrders %></strong>
+                    &#128203;
+
+                </div>
+
+                <div class="stat-info">
+
+                    <h3>Total Orders</h3>
+
+                    <strong><%= totalOrders %></strong>
+
+                </div>
 
             </div>
+
+
+            <!-- Active Orders -->
 
             <div class="stat-card active-stat">
 
-                <h3>Active Orders</h3>
+                <div class="stat-icon"
+                     aria-hidden="true">
 
-                <strong><%= activeOrders %></strong>
+                    &#9203;
+
+                </div>
+
+                <div class="stat-info">
+
+                    <h3>Active Orders</h3>
+
+                    <strong><%= activeOrders %></strong>
+
+                </div>
 
             </div>
+
+
+            <!-- Delivered Orders -->
 
             <div class="stat-card delivered-stat">
 
-                <h3>Delivered</h3>
+                <div class="stat-icon"
+                     aria-hidden="true">
 
-                <strong><%= deliveredOrders %></strong>
+                    &#10003;
+
+                </div>
+
+                <div class="stat-info">
+
+                    <h3>Delivered</h3>
+
+                    <strong><%= deliveredOrders %></strong>
+
+                </div>
 
             </div>
 
+
+            <!-- Cancelled Orders -->
+
             <div class="stat-card cancelled-stat">
 
-                <h3>Cancelled</h3>
+                <div class="stat-icon"
+                     aria-hidden="true">
 
-                <strong><%= cancelledOrders %></strong>
+                    &#10005;
+
+                </div>
+
+                <div class="stat-info">
+
+                    <h3>Cancelled</h3>
+
+                    <strong><%= cancelledOrders %></strong>
+
+                </div>
 
             </div>
 
         </section>
 
+
         <!-- Order History -->
 
         <section class="orders-section">
 
-            <h2>Order History</h2>
+            <div class="history-heading">
+
+                <div>
+
+                    <h2>Order History</h2>
+
+                    <p>All your food orders in one place.</p>
+
+                </div>
+
+                <span class="history-count">
+
+                    <%= orders.size() %>
+
+                    <%= orders.size() == 1
+                        ? "order" : "orders" %>
+
+                </span>
+
+            </div>
+
 
             <% if (orders.isEmpty()) { %>
+
 
                 <!-- Empty Orders -->
 
                 <div class="empty-orders">
 
-                    <div class="empty-icon">
+                    <div class="empty-icon"
+                         aria-hidden="true">
+
                         &#128722;
+
                     </div>
 
                     <h2>No Orders Yet</h2>
 
                     <p>
+
                         You haven't placed any orders.
                         Explore our restaurants and order
                         your favourite food!
+
                     </p>
 
                     <a href="<%= contextPath %>/restaurants"
                        class="browse-btn">
 
-                        Browse Restaurants
+                        Browse Restaurants &rarr;
 
                     </a>
 
                 </div>
 
+
             <% } else { %>
+
 
                 <div class="orders-list">
 
-                    <% for (Order order : orders) {
+                    <%
+                        for (Order order : orders) {
 
-                        String status = order.getOrderStatus();
+                            String status =
+                                order.getOrderStatus();
 
-                        String statusClass = "placed";
+                            String statusClass = "unknown";
 
-                        if ("CONFIRMED".equals(status)) {
+                            if ("PLACED".equals(status)) {
 
-                            statusClass = "confirmed";
+                                statusClass = "placed";
 
-                        } else if ("PREPARING".equals(status)) {
+                            } else if ("CONFIRMED".equals(status)) {
 
-                            statusClass = "preparing";
+                                statusClass = "confirmed";
 
-                        } else if ("OUT_FOR_DELIVERY".equals(status)) {
+                            } else if ("PREPARING".equals(status)) {
 
-                            statusClass = "out-for-delivery";
+                                statusClass = "preparing";
 
-                        } else if ("DELIVERED".equals(status)) {
+                            } else if ("OUT_FOR_DELIVERY".equals(status)) {
 
-                            statusClass = "delivered";
+                                statusClass = "out-for-delivery";
 
-                        } else if ("CANCELLED".equals(status)) {
+                            } else if ("DELIVERED".equals(status)) {
 
-                            statusClass = "cancelled";
-                        }
+                                statusClass = "delivered";
 
-                        String formattedDate =
-                            order.getCreatedAt() == null
-                            ? "Not available"
-                            : dateFormat.format(
-                                order.getCreatedAt());
+                            } else if ("CANCELLED".equals(status)) {
 
-                        String restaurantName =
-                            order.getRestaurantName();
+                                statusClass = "cancelled";
+                            }
 
-                        if (restaurantName == null ||
-                            restaurantName.trim().isEmpty()) {
 
-                            restaurantName =
-                                "Restaurant #" +
-                                order.getRestaurantId();
-                        }
+                            String formattedDate =
+                                order.getCreatedAt() == null
+                                ? "Not available"
+                                : dateFormat.format(
+                                    order.getCreatedAt());
+
+
+                            String restaurantName =
+                                order.getRestaurantName();
+
+                            if (restaurantName == null ||
+                                restaurantName.trim().isEmpty()) {
+
+                                restaurantName =
+                                    "Restaurant #" +
+                                    order.getRestaurantId();
+                            }
+
+
+                            String paymentStatus =
+                                order.getPaymentStatus();
+
+                            String paymentClass = "payment-neutral";
+
+                            if ("PAID".equals(paymentStatus)) {
+
+                                paymentClass = "payment-paid";
+
+                            } else if ("PENDING".equals(paymentStatus)) {
+
+                                paymentClass = "payment-pending";
+
+                            } else if ("FAILED".equals(paymentStatus)) {
+
+                                paymentClass = "payment-failed";
+                            }
                     %>
 
+
+                    <!-- Individual Order Card -->
+
                     <article class="order-card">
+
 
                         <!-- Order Header -->
 
                         <div class="order-header">
 
-                            <div class="restaurant-info">
+                            <div class="restaurant-heading">
 
-                                <h3>
+                                <div class="restaurant-icon"
+                                     aria-hidden="true">
 
-                                    <%= escapeHtml(
-                                        restaurantName) %>
+                                    &#127860;
 
-                                </h3>
+                                </div>
 
-                                <p>
-                                    Order #<%= order.getOrderId() %>
-                                </p>
+                                <div class="restaurant-info">
 
-                                <p class="order-date">
+                                    <h3>
 
-                                    <%= formattedDate %>
+                                        <%= escapeHtml(
+                                            restaurantName) %>
 
-                                </p>
+                                    </h3>
+
+                                    <p>
+
+                                        Order #<%= order.getOrderId() %>
+
+                                    </p>
+
+                                    <p class="order-date">
+
+                                        <%= formattedDate %>
+
+                                    </p>
+
+                                </div>
 
                             </div>
+
+
+                            <!-- Order Status -->
 
                             <span class="status-badge <%= statusClass %>">
 
@@ -302,11 +528,15 @@
 
                         </div>
 
+
                         <!-- Order Information -->
 
                         <div class="order-information">
 
-                            <div class="info-row">
+
+                            <!-- Delivery Address -->
+
+                            <div class="info-row address-row">
 
                                 <span>Delivery Address</span>
 
@@ -318,6 +548,9 @@
                                 </strong>
 
                             </div>
+
+
+                            <!-- Payment Method -->
 
                             <div class="info-row">
 
@@ -335,18 +568,23 @@
 
                             </div>
 
+
+                            <!-- Payment Status -->
+
                             <div class="info-row">
 
                                 <span>Payment Status</span>
 
-                                <strong>
+                                <strong class="payment-status <%= paymentClass %>">
 
-                                    <%= escapeHtml(
-                                        order.getPaymentStatus()) %>
+                                    <%= escapeHtml(paymentStatus) %>
 
                                 </strong>
 
                             </div>
+
+
+                            <!-- Delivery Fee -->
 
                             <div class="info-row">
 
@@ -362,9 +600,13 @@
 
                         </div>
 
+
                         <!-- Order Footer -->
 
                         <div class="order-footer">
+
+
+                            <!-- Total Amount -->
 
                             <div class="order-total">
 
@@ -378,33 +620,70 @@
 
                             </div>
 
+
+                            <!-- Order Actions -->
+
                             <div class="order-actions">
 
+
+                                <!-- View Order Details -->
+
                                 <a href="<%= contextPath %>/orderDetails?orderId=<%= order.getOrderId() %>"
-   class="details-btn">
+                                   class="details-btn">
 
-    View Details
+                                    View Details
 
-</a>
+                                </a>
+
 
                                 <% if ("DELIVERED".equals(status)) { %>
 
-                                    <button type="button"
-                                            class="track-btn"
-                                            disabled>
 
-                                        Reorder
+                                    <!-- Rate and Review -->
 
-                                    </button>
+                                    <a href="<%= contextPath %>/review?orderId=<%= order.getOrderId() %>"
+                                       class="review-btn">
+
+                                        &#9733; Rate &amp; Review
+
+                                    </a>
+
+
+                                    <!-- Reorder Form -->
+
+                                    <form action="<%= contextPath %>/reorder"
+                                          method="post"
+                                          class="reorder-form">
+
+                                        <input type="hidden"
+                                               name="orderId"
+                                               value="<%= order.getOrderId() %>">
+
+                                        <input type="hidden"
+                                               name="csrfToken"
+                                               value="<%= escapeHtml(csrfToken) %>">
+
+                                        <button type="submit"
+                                                class="track-btn">
+
+                                            Reorder
+
+                                        </button>
+
+                                    </form>
+
 
                                 <% } else if (!"CANCELLED".equals(status)) { %>
 
+
+                                    <!-- Track Active Orders -->
+
                                     <a href="<%= contextPath %>/trackOrder?orderId=<%= order.getOrderId() %>"
-   class="track-btn">
+                                       class="track-btn">
 
-    Track Order
+                                        Track Order &rarr;
 
-</a>
+                                    </a>
 
                                 <% } %>
 
@@ -424,9 +703,48 @@
 
     </main>
 
+
+    <!-- Footer -->
+
     <footer>
 
-        <p>&copy; 2026 FoodHub. All rights reserved.</p>
+        <div class="footer-content">
+
+            <div class="footer-brand">
+
+                <h2>FoodHub<span>.</span></h2>
+
+                <p>Good food, delivered.</p>
+
+            </div>
+
+            <div class="footer-links">
+
+                <a href="<%= contextPath %>/restaurants">
+                    Home
+                </a>
+
+                <a href="<%= contextPath %>/myOrders">
+                    My Orders
+                </a>
+
+                <a href="<%= contextPath %>/cart">
+                    My Cart
+                </a>
+
+                <a href="<%= contextPath %>/profile">
+                    My Profile
+                </a>
+
+            </div>
+
+        </div>
+
+        <div class="footer-bottom">
+
+            &copy; 2026 FoodHub. All rights reserved.
+
+        </div>
 
     </footer>
 

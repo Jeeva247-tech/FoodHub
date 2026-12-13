@@ -28,12 +28,14 @@
 <%
     String contextPath = request.getContextPath();
 
+    response.setHeader("Cache-Control", "no-store");
+
+
     // 1. Check customer login
 
     if (session.getAttribute("userId") == null) {
 
         response.sendRedirect(contextPath + "/login.jsp");
-
         return;
     }
 
@@ -43,6 +45,7 @@
     String userName =
         (String) session.getAttribute("userName");
 
+
     // 2. Get recently placed order IDs
 
     List<Integer> placedOrderIds =
@@ -51,11 +54,10 @@
     if (placedOrderIds == null ||
         placedOrderIds.isEmpty()) {
 
-        response.sendRedirect(
-            contextPath + "/restaurants");
-
+        response.sendRedirect(contextPath + "/restaurants");
         return;
     }
+
 
     // 3. Retrieve order details
 
@@ -86,19 +88,30 @@
         }
     }
 
+
     // 4. Check whether orders exist
 
     if (orders.isEmpty()) {
 
-        response.sendRedirect(
-            contextPath + "/restaurants");
-
+        response.sendRedirect(contextPath + "/restaurants");
         return;
     }
+
 
     // 5. Get customer delivery details
 
     Order firstOrder = orders.get(0);
+    String phone = firstOrder.getCustomerPhone();
+
+String maskedPhone = phone;
+
+if (phone != null && phone.matches("[0-9]{10}")) {
+
+    maskedPhone = phone.substring(0, 2)
+                + "XXXXXX"
+                + phone.substring(8);
+}
+
 
     // 6. Calculate food item total
 
@@ -116,10 +129,10 @@
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
 
-    <title>FoodHub | Order Successful</title>
+    <title>Order Successful | FoodHub</title>
 
     <link rel="stylesheet"
-          href="<%= contextPath %>/css/orderSuccess.css?v=2">
+          href="<%= contextPath %>/css/orderSuccess.css?v=4">
 
 </head>
 
@@ -132,22 +145,23 @@
         <a href="<%= contextPath %>/restaurants"
            class="logo">
 
-            FoodHub
+            FoodHub<span>.</span>
 
         </a>
 
-        <nav>
+        <nav class="nav-links"
+             aria-label="Main navigation">
 
             <a href="<%= contextPath %>/restaurants">
-
                 Home
-
             </a>
 
             <a href="<%= contextPath %>/myOrders">
-
                 My Orders
+            </a>
 
+            <a href="<%= contextPath %>/profile">
+                My Profile
             </a>
 
             <span class="user-name">
@@ -155,6 +169,13 @@
                 Hi, <%= escapeHtml(userName) %>
 
             </span>
+
+            <a href="<%= contextPath %>/cart"
+               class="cart-link">
+
+                &#128722; My Carts
+
+            </a>
 
         </nav>
 
@@ -165,252 +186,468 @@
 
     <main class="success-container">
 
+
         <!-- Success Message -->
 
-        <div class="success-header">
+        <section class="success-header">
 
-            <div class="success-icon">
+            <div class="success-icon"
+                 aria-hidden="true">
 
                 &#10003;
 
             </div>
 
+            <span class="section-label">
+
+                ORDER CONFIRMATION
+
+            </span>
+
             <h1>Order Placed Successfully!</h1>
 
             <p>
+
                 Thank you for ordering with FoodHub.
-                Your order has been placed successfully.
+
             </p>
 
-            <span class="status-badge">
+            <p>
 
-                Order Placed
+                Your order has been placed.
+                Track its status below.
 
-            </span>
+            </p>
+
+        </section>
+
+
+        <!-- Checkout Progress -->
+
+        <div class="checkout-progress"
+             aria-label="Checkout progress">
+
+            <div class="progress-step">
+
+                <span class="step-number">
+                    &#10003;
+                </span>
+
+                <span>Cart</span>
+
+            </div>
+
+            <div class="progress-line"></div>
+
+            <div class="progress-step">
+
+                <span class="step-number">
+                    &#10003;
+                </span>
+
+                <span>Checkout</span>
+
+            </div>
+
+            <div class="progress-line"></div>
+
+            <div class="progress-step"
+                 aria-current="step">
+
+                <span class="step-number">
+                    &#10003;
+                </span>
+
+                <span>Confirmation</span>
+
+            </div>
 
         </div>
 
 
-        <!-- Order Details -->
+        <!-- Order Success Layout -->
 
-        <section class="details-card">
+        <div class="success-layout">
 
-            <h2>Order Details</h2>
 
-            <p>
+            <!-- Left Section -->
 
-                You have placed <%= orders.size() %>
-                restaurant order(s).
+            <div class="order-details-section">
 
-            </p>
 
-            <% for (int i = 0; i < orders.size(); i++) {
+                <!-- Order Details -->
 
-                Order order = orders.get(i);
+                <section class="details-card">
 
-                String restaurantName =
-                    order.getRestaurantName();
+                    <div class="card-heading">
 
-                if (restaurantName == null ||
-                    restaurantName.trim().isEmpty()) {
+                        <span class="card-icon"
+                              aria-hidden="true">
 
-                    restaurantName =
-                        "Restaurant #" +
-                        order.getRestaurantId();
-                }
-            %>
+                            &#128203;
 
-                <div class="order-row">
+                        </span>
 
-                    <div class="order-info">
+                        <div>
 
-                        <h3>
+                            <h2>Order Details</h2>
 
-                            <%= escapeHtml(
-                                restaurantName) %>
+                            <p>
 
-                        </h3>
+                                <%= orders.size() %>
 
-                        <p>
+                                <%= orders.size() == 1
+                                    ? "restaurant order"
+                                    : "restaurant orders" %>
 
-                            Order ID:
-                            #<%= order.getOrderId() %>
+                                placed successfully.
 
-                        </p>
+                            </p>
 
-                        <p>
-
-                            Status:
-
-                            <span class="order-status">
-
-                                <%= escapeHtml(
-                                    order.getOrderStatus()) %>
-
-                            </span>
-
-                        </p>
+                        </div>
 
                     </div>
 
-                    <div class="order-amount">
+
+                    <!-- Display Orders -->
+
+                    <%
+                        for (int i = 0;
+                             i < orders.size(); i++) {
+
+                            Order order = orders.get(i);
+
+                            String restaurantName =
+                                order.getRestaurantName();
+
+                            if (restaurantName == null ||
+                                restaurantName.trim().isEmpty()) {
+
+                                restaurantName =
+                                    "Restaurant #" +
+                                    order.getRestaurantId();
+                            }
+
+                            String orderStatus =
+                                order.getOrderStatus();
+
+                            String statusClass = "status-neutral";
+
+                            if ("DELIVERED".equals(orderStatus)) {
+
+                                statusClass = "status-success";
+
+                            } else if ("CANCELLED".equals(orderStatus)) {
+
+                                statusClass = "status-cancelled";
+
+                            } else if ("PLACED".equals(orderStatus) ||
+                                       "CONFIRMED".equals(orderStatus) ||
+                                       "PREPARING".equals(orderStatus) ||
+                                       "OUT_FOR_DELIVERY".equals(orderStatus)) {
+
+                                statusClass = "status-active";
+                            }
+                    %>
+
+                    <div class="order-row">
+
+                        <div class="order-top">
+
+                            <div class="order-info">
+
+                                <h3>
+
+                                    <%= escapeHtml(
+                                        restaurantName) %>
+
+                                </h3>
+
+                                <p>
+
+                                    Order ID:
+                                    #<%= order.getOrderId() %>
+
+                                </p>
+
+                            </div>
+
+                            <div class="order-amount">
+
+                                ₹<%= order.getTotalAmount() %>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- Order Status -->
+
+                        <div class="order-bottom">
+
+                            <span class="order-status <%= statusClass %>">
+
+                                <%= escapeHtml(
+                                    orderStatus == null
+                                    ? "UNKNOWN"
+                                    : orderStatus.replace("_", " ")) %>
+
+                            </span>
+
+                            <a class="track-order-btn"
+                               href="<%= contextPath %>/trackOrder?orderId=<%= order.getOrderId() %>">
+
+                                Track Order &rarr;
+
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                    <% } %>
+
+                </section>
+
+
+                <!-- Delivery Details -->
+
+                <section class="details-card">
+
+                    <div class="card-heading">
+
+                        <span class="card-icon"
+                              aria-hidden="true">
+
+                            &#128205;
+
+                        </span>
+
+                        <div>
+
+                            <h2>Delivery Details</h2>
+
+                            <p>Your delivery information</p>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- Customer Name -->
+
+                    <div class="detail-row">
+
+                        <span>Customer Name</span>
 
                         <strong>
 
-                            ₹<%= order.getTotalAmount() %>
+                            <%= escapeHtml(
+                                firstOrder.getCustomerName()) %>
 
                         </strong>
 
                     </div>
 
-                </div>
 
-            <% } %>
+                    <!-- Phone Number -->
 
-        </section>
+<div class="detail-row">
+
+    <span>Phone Number</span>
+
+    <strong>
+
+        <%= escapeHtml(maskedPhone) %>
+
+    </strong>
+
+</div>
 
 
-        <!-- Delivery Details -->
+                    <!-- Delivery Address -->
 
-        <section class="details-card">
+                    <div class="detail-row address-row">
 
-            <h2>Delivery Details</h2>
+                        <span>Delivery Address</span>
 
-            <div class="detail-row">
+                        <strong>
 
-                <span>Customer Name</span>
+                            <%= escapeHtml(
+                                firstOrder.getDeliveryAddress()) %>
 
-                <strong>
+                        </strong>
 
-                    <%= escapeHtml(
-                        firstOrder.getCustomerName()) %>
+                    </div>
 
-                </strong>
-
-            </div>
-
-            <div class="detail-row">
-
-                <span>Phone Number</span>
-
-                <strong>
-
-                    <%= escapeHtml(
-                        firstOrder.getCustomerPhone()) %>
-
-                </strong>
+                </section>
 
             </div>
 
-            <div class="detail-row">
 
-                <span>Delivery Address</span>
+            <!-- Right Section -->
 
-                <strong>
+            <aside class="payment-section">
 
-                    <%= escapeHtml(
-                        firstOrder.getDeliveryAddress()) %>
+                <section class="details-card payment-card">
 
-                </strong>
+                    <div class="card-heading">
 
-            </div>
+                        <span class="card-icon"
+                              aria-hidden="true">
 
-        </section>
+                            &#128179;
 
+                        </span>
 
-        <!-- Payment Summary -->
+                        <div>
 
-        <section class="details-card">
+                            <h2>Payment Summary</h2>
 
-            <h2>Payment Summary</h2>
+                            <p>Your order bill details</p>
 
-            <div class="detail-row">
+                        </div>
 
-                <span>Item Total</span>
-
-                <strong>
-
-                    ₹<%= itemTotal %>
-
-                </strong>
-
-            </div>
-
-            <div class="detail-row">
-
-                <span>Delivery Fee</span>
-
-                <strong>
-
-                    ₹<%= totalDeliveryFee %>
-
-                </strong>
-
-            </div>
-
-            <div class="detail-row">
-
-                <span>Payment Method</span>
-
-                <strong>
-
-                    <%= "COD".equals(
-                        firstOrder.getPaymentMethod())
-                        ? "Cash on Delivery"
-                        : escapeHtml(
-                            firstOrder.getPaymentMethod()) %>
-
-                </strong>
-
-            </div>
-
-            <div class="detail-row">
-
-                <span>Payment Status</span>
-
-                <strong class="payment-pending">
-
-                    <%= escapeHtml(
-                        firstOrder.getPaymentStatus()) %>
-
-                </strong>
-
-            </div>
-
-            <div class="detail-row grand-total">
-
-                <span>Grand Total</span>
-
-                <strong>
-
-                    ₹<%= grandTotal %>
-
-                </strong>
-
-            </div>
-
-        </section>
+                    </div>
 
 
-        <!-- Action Buttons -->
+                    <!-- Item Total -->
 
-        <div class="action-buttons">
+                    <div class="detail-row">
 
-            <a href="<%= contextPath %>/restaurants"
-               class="continue-btn">
+                        <span>Item Total</span>
 
-                Continue Shopping
+                        <strong>
 
-            </a>
+                            ₹<%= itemTotal %>
 
-            <!-- Newly Added My Orders Button -->
+                        </strong>
 
-            <a href="<%= contextPath %>/myOrders"
-               class="my-orders-btn">
+                    </div>
 
-                My Orders
 
-            </a>
+                    <!-- Delivery Fee -->
+
+                    <div class="detail-row">
+
+                        <span>Delivery Fee</span>
+
+                        <strong>
+
+                            ₹<%= totalDeliveryFee %>
+
+                        </strong>
+
+                    </div>
+
+
+                    <!-- Payment Method -->
+
+                    <div class="detail-row">
+
+                        <span>Payment Method</span>
+
+                        <strong>
+
+                            <%= "COD".equals(
+                                firstOrder.getPaymentMethod())
+                                ? "Cash on Delivery"
+                                : escapeHtml(
+                                    firstOrder.getPaymentMethod()) %>
+
+                        </strong>
+
+                    </div>
+
+
+                    <!-- Payment Status -->
+
+                    <%
+                        String paymentStatus =
+                            firstOrder.getPaymentStatus();
+
+                        String paymentClass = "status-neutral";
+
+                        if ("PAID".equals(paymentStatus)) {
+
+                            paymentClass = "status-success";
+
+                        } else if ("PENDING".equals(paymentStatus)) {
+
+                            paymentClass = "status-active";
+
+                        } else if ("FAILED".equals(paymentStatus)) {
+
+                            paymentClass = "status-cancelled";
+                        }
+                    %>
+
+                    <div class="detail-row">
+
+                        <span>Payment Status</span>
+
+                        <strong class="payment-status <%= paymentClass %>">
+
+                            <%= escapeHtml(paymentStatus) %>
+
+                        </strong>
+
+                    </div>
+
+
+                    <!-- Grand Total -->
+
+                    <div class="grand-total">
+
+                        <span>Total Amount</span>
+
+                        <strong>
+
+                            ₹<%= grandTotal %>
+
+                        </strong>
+
+                    </div>
+
+
+                    <!-- Cash on Delivery Information -->
+
+                    <% if ("COD".equals(firstOrder.getPaymentMethod())
+                           && "PENDING".equals(paymentStatus)
+                           && !"CANCELLED".equals(firstOrder.getOrderStatus())) { %>
+
+                        <div class="payment-note">
+
+                            &#10003; Pay when your food arrives.
+
+                        </div>
+
+                    <% } %>
+
+
+                    <!-- Action Buttons -->
+
+                    <div class="action-buttons">
+
+                        <a href="<%= contextPath %>/myOrders"
+                           class="my-orders-btn">
+
+                            View My Orders &rarr;
+
+                        </a>
+
+                        <a href="<%= contextPath %>/restaurants"
+                           class="continue-btn">
+
+                            Continue Shopping
+
+                        </a>
+
+                    </div>
+
+                </section>
+
+            </aside>
 
         </div>
 
@@ -421,7 +658,43 @@
 
     <footer>
 
-        <p>&copy; 2026 FoodHub. All rights reserved.</p>
+        <div class="footer-content">
+
+            <div class="footer-brand">
+
+                <h2>FoodHub<span>.</span></h2>
+
+                <p>Good food, delivered.</p>
+
+            </div>
+
+            <div class="footer-links">
+
+                <a href="<%= contextPath %>/restaurants">
+                    Home
+                </a>
+
+                <a href="<%= contextPath %>/myOrders">
+                    My Orders
+                </a>
+
+                <a href="<%= contextPath %>/cart">
+                    My Cart
+                </a>
+
+                <a href="<%= contextPath %>/profile">
+                    My Profile
+                </a>
+
+            </div>
+
+        </div>
+
+        <div class="footer-bottom">
+
+            &copy; 2026 FoodHub. All rights reserved.
+
+        </div>
 
     </footer>
 

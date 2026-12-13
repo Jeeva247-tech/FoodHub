@@ -23,19 +23,21 @@
 <%
     String contextPath = request.getContextPath();
 
-    // Check login
+    response.setHeader("Cache-Control", "no-store");
+
+    // Check customer login
 
     if (session.getAttribute("userId") == null) {
 
         response.sendRedirect(contextPath + "/login.jsp");
-
         return;
     }
 
     String userName =
         (String) session.getAttribute("userName");
 
-    // Receive data from servlet
+
+    // Receive data from TrackOrderServlet
 
     Order order =
         (Order) request.getAttribute("order");
@@ -46,14 +48,17 @@
     Boolean cancelled =
         (Boolean) request.getAttribute("cancelled");
 
+
+    // Prevent direct JSP access
+
     if (order == null ||
         currentStep == null ||
         cancelled == null) {
 
         response.sendRedirect(contextPath + "/myOrders");
-
         return;
     }
+
 
     // Format order date
 
@@ -64,9 +69,37 @@
         ? sdf.format(order.getCreatedAt())
         : "Not available";
 
+
+    // Restaurant name
+
+    String restaurantName = order.getRestaurantName();
+
+    if (restaurantName == null ||
+        restaurantName.trim().isEmpty()) {
+
+        restaurantName =
+            "Restaurant #" + order.getRestaurantId();
+    }
+
+
+    // Mask customer phone number
+
+    String phone = order.getCustomerPhone();
+
+    String maskedPhone = "Not available";
+
+    if (phone != null && phone.matches("[0-9]{10}")) {
+
+        maskedPhone = phone.substring(0, 2)
+                    + "XXXXXX"
+                    + phone.substring(8);
+    }
+
+
     // Order tracking stages
 
     String[] stages = {
+
         "Order Placed",
         "Order Confirmed",
         "Preparing Food",
@@ -74,15 +107,23 @@
         "Delivered"
     };
 
+
+    // Tracking descriptions
+
     String[] descriptions = {
+
         "Your order has been placed successfully.",
         "The restaurant has accepted your order.",
-        "The restaurant is preparing your food.",
+        "The restaurant is preparing your delicious food.",
         "Your food is on the way.",
         "Your order has been delivered successfully."
     };
 
+
+    // Tracking icons
+
     String[] icons = {
+
         "📋",
         "✓",
         "🍳",
@@ -90,16 +131,43 @@
         "📦"
     };
 
+
+    // Current order status
+
     String currentStatus = "Unknown";
+
+    String statusDescription =
+        "Waiting for an order status update.";
+
+    String statusIcon = "📦";
+
+    boolean delivered =
+        "DELIVERED".equals(order.getOrderStatus());
+
 
     if (cancelled) {
 
         currentStatus = "Order Cancelled";
 
+        statusDescription =
+            "Your order has been cancelled.";
+
+        statusIcon = "✕";
+
     } else if (currentStep >= 1 &&
                currentStep <= stages.length) {
 
         currentStatus = stages[currentStep - 1];
+
+        statusDescription =
+            descriptions[currentStep - 1];
+
+        statusIcon = icons[currentStep - 1];
+    }
+
+    if (delivered && !cancelled) {
+
+        statusIcon = "✓";
     }
 %>
 
@@ -113,10 +181,10 @@
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
 
-    <title>FoodHub | Track Order</title>
+    <title>Track Order | FoodHub</title>
 
     <link rel="stylesheet"
-          href="<%= contextPath %>/css/trackOrder.css?v=1">
+          href="<%= contextPath %>/css/trackOrder.css?v=2">
 
 </head>
 
@@ -129,14 +197,17 @@
         <a href="<%= contextPath %>/restaurants"
            class="logo">
 
-            FoodHub
+            FoodHub<span>.</span>
 
         </a>
 
-        <nav>
+        <nav class="nav-links"
+             aria-label="Main navigation">
 
             <a href="<%= contextPath %>/restaurants">
+
                 Home
+
             </a>
 
             <a href="<%= contextPath %>/myOrders"
@@ -146,8 +217,10 @@
 
             </a>
 
-            <a href="<%= contextPath %>/cart">
-                Cart
+            <a href="<%= contextPath %>/profile">
+
+                My Profile
+
             </a>
 
             <span class="user-name">
@@ -155,6 +228,13 @@
                 Hi, <%= escapeHtml(userName) %>
 
             </span>
+
+            <a href="<%= contextPath %>/cart"
+               class="cart-link">
+
+                &#128722; My Carts
+
+            </a>
 
         </nav>
 
@@ -167,6 +247,9 @@
           id="trackingPage"
           data-status="<%= escapeHtml(order.getOrderStatus()) %>">
 
+
+        <!-- Back Link -->
+
         <a href="<%= contextPath %>/myOrders"
            class="back-link">
 
@@ -175,13 +258,23 @@
         </a>
 
 
-        <!-- Page Heading -->
+        <!-- Compact Page Heading -->
 
         <div class="page-heading">
 
+            <span class="section-label">
+
+                FOLLOW YOUR FOOD
+
+            </span>
+
             <h1>Track Your Order</h1>
 
-            <p>Stay updated with your food order status.</p>
+            <p>
+
+                Stay updated with your food order status.
+
+            </p>
 
         </div>
 
@@ -190,25 +283,36 @@
 
         <section class="order-info-card">
 
-            <div class="order-info">
+            <div class="order-heading">
 
-                <h2>
+                <div class="restaurant-icon"
+                     aria-hidden="true">
 
-                    Order #<%= order.getOrderId() %>
+                    &#127860;
 
-                </h2>
+                </div>
 
-                <h3>
+                <div class="order-info">
 
-                    <%= escapeHtml(order.getRestaurantName()) %>
+                    <h2>
 
-                </h3>
+                        <%= escapeHtml(restaurantName) %>
 
-                <p>
+                    </h2>
 
-                    Placed on <%= orderDate %>
+                    <h3>
 
-                </p>
+                        Order #<%= order.getOrderId() %>
+
+                    </h3>
+
+                    <p>
+
+                        Placed on <%= orderDate %>
+
+                    </p>
+
+                </div>
 
             </div>
 
@@ -230,17 +334,23 @@
         <!-- Current Order Status -->
 
         <section class="current-status-card
-            <%= cancelled ? "cancelled-status" : "" %>">
+            <%= cancelled ? "cancelled-status"
+                : delivered ? "delivered-status" : "" %>">
 
-            <div class="status-icon">
+            <div class="status-icon"
+                 aria-hidden="true">
 
-                <%= cancelled ? "✕" : "📦" %>
+                <%= statusIcon %>
 
             </div>
 
             <div class="status-info">
 
-                <p>Current Status</p>
+                <span class="status-label">
+
+                    CURRENT STATUS
+
+                </span>
 
                 <h2>
 
@@ -248,199 +358,345 @@
 
                 </h2>
 
+                <p>
+
+                    <%= escapeHtml(statusDescription) %>
+
+                </p>
+
             </div>
 
             <a href="<%= contextPath %>/trackOrder?orderId=<%= order.getOrderId() %>"
                class="refresh-btn">
 
-                ↻ Refresh Status
+                &#8635; Refresh Status
 
             </a>
 
         </section>
 
 
-        <!-- Cancelled Order -->
+        <!-- Tracking Layout -->
 
-        <% if (cancelled) { %>
-
-            <section class="cancelled-card">
-
-                <div class="cancel-icon">✕</div>
-
-                <h2>Order Cancelled</h2>
-
-                <p>
-
-                    This order has been cancelled
-                    and will not be delivered.
-
-                </p>
-
-                <a href="<%= contextPath %>/restaurants"
-                   class="browse-btn">
-
-                    Continue Shopping
-
-                </a>
-
-            </section>
-
-        <% } else { %>
+        <div class="tracking-layout">
 
 
-            <!-- Order Tracking Timeline -->
+            <!-- Left Section -->
 
-            <section class="tracking-card">
+            <div class="left-section">
 
-                <h2>Order Progress</h2>
 
-                <div class="timeline">
+                <% if (cancelled) { %>
 
-                    <%
-                        for (int i = 0;
-                             i < stages.length; i++) {
 
-                            String stepClass = "pending";
+                    <!-- Cancelled Order -->
 
-                            if (i + 1 < currentStep) {
+                    <section class="cancelled-card">
 
-                                stepClass = "completed";
+                        <div class="cancel-icon"
+                             aria-hidden="true">
 
-                            } else if (i + 1 == currentStep) {
+                            &#10005;
 
-                                stepClass =
-                                    currentStep == stages.length
-                                    ? "completed"
-                                    : "active";
-                            }
-                    %>
+                        </div>
 
-                        <div class="timeline-step <%= stepClass %>">
+                        <h2>Order Cancelled</h2>
 
-                            <div class="step-icon">
+                        <p>
 
-                                <%= "completed".equals(stepClass)
-                                    ? "✓"
-                                    : icons[i] %>
+                            This order has been cancelled
+                            and will not be delivered.
+
+                        </p>
+
+                        <a href="<%= contextPath %>/restaurants"
+                           class="browse-btn">
+
+                            Continue Shopping &rarr;
+
+                        </a>
+
+                    </section>
+
+
+                <% } else { %>
+
+
+                    <!-- Order Progress Timeline -->
+
+                    <section class="tracking-card">
+
+                        <div class="card-heading">
+
+                            <div class="card-icon"
+                                 aria-hidden="true">
+
+                                &#128203;
 
                             </div>
 
-                            <div class="step-content">
+                            <div>
 
-                                <h3>
-
-                                    <%= stages[i] %>
-
-                                </h3>
+                                <h2>Order Progress</h2>
 
                                 <p>
 
-                                    <%= "pending".equals(stepClass)
-                                        ? "Waiting for update"
-                                        : descriptions[i] %>
+                                    Follow your order step by step.
 
                                 </p>
-
-                                <% if ("active".equals(stepClass)) { %>
-
-                                    <span class="current-badge">
-
-                                        Current Status
-
-                                    </span>
-
-                                <% } %>
 
                             </div>
 
                         </div>
 
+
+                        <div class="timeline">
+
+                            <%
+                                for (int i = 0;
+                                     i < stages.length; i++) {
+
+                                    String stepClass = "pending";
+
+                                    if (i + 1 < currentStep) {
+
+                                        stepClass = "completed";
+
+                                    } else if (i + 1 == currentStep) {
+
+                                        stepClass =
+                                            currentStep == stages.length
+                                            ? "completed"
+                                            : "active";
+                                    }
+                            %>
+
+                            <div class="timeline-step <%= stepClass %>"
+                                 <%= "active".equals(stepClass)
+                                     ? "aria-current=\"step\"" : "" %>>
+
+
+                                <!-- Step Icon -->
+
+                                <div class="step-icon"
+                                     aria-hidden="true">
+
+                                    <%= "completed".equals(stepClass)
+                                        ? "✓"
+                                        : "pending".equals(stepClass)
+                                        ? String.valueOf(i + 1)
+                                        : icons[i] %>
+
+                                </div>
+
+
+                                <!-- Step Content -->
+
+                                <div class="step-content">
+
+                                    <h3>
+
+                                        <%= stages[i] %>
+
+                                    </h3>
+
+                                    <p>
+
+                                        <%= "pending".equals(stepClass)
+                                            ? "Waiting for update"
+                                            : descriptions[i] %>
+
+                                    </p>
+
+
+                                    <% if ("active".equals(stepClass)) { %>
+
+                                        <span class="current-badge">
+
+                                            Current Status
+
+                                        </span>
+
+                                    <% } else if ("completed".equals(stepClass)) { %>
+
+                                        <span class="completed-label">
+
+                                            Completed
+
+                                        </span>
+
+                                    <% } %>
+
+                                </div>
+
+                            </div>
+
+                            <% } %>
+
+                        </div>
+
+                    </section>
+
+
+                    <!-- Automatic Refresh Information -->
+
+                    <% if (!delivered) { %>
+
+                        <div class="refresh-notice">
+
+                            <span class="live-dot"
+                                  aria-hidden="true"></span>
+
+                            <div>
+
+                                <strong>Live Order Updates</strong>
+
+                                <p>
+
+                                    Automatically refreshing
+                                    every 10 seconds.
+
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                    <% } else { %>
+
+                        <div class="delivery-success">
+
+                            <strong>
+
+                                &#10003; Successfully Delivered
+
+                            </strong>
+
+                            <p>
+
+                                Thank you for ordering with FoodHub!
+
+                            </p>
+
+                        </div>
+
                     <% } %>
+
+                <% } %>
+
+            </div>
+
+
+            <!-- Right Section -->
+
+            <aside class="right-section">
+
+
+                <!-- Delivery Information -->
+
+                <section class="delivery-card">
+
+                    <div class="card-heading">
+
+                        <div class="card-icon"
+                             aria-hidden="true">
+
+                            &#128205;
+
+                        </div>
+
+                        <div>
+
+                            <h2>Delivery Information</h2>
+
+                            <p>Your delivery details</p>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="detail-row">
+
+                        <span>Customer Name</span>
+
+                        <strong>
+
+                            <%= escapeHtml(
+                                order.getCustomerName()) %>
+
+                        </strong>
+
+                    </div>
+
+
+                    <div class="detail-row">
+
+                        <span>Phone Number</span>
+
+                        <strong>
+
+                            <%= escapeHtml(maskedPhone) %>
+
+                        </strong>
+
+                    </div>
+
+
+                    <div class="detail-row address-row">
+
+                        <span>Delivery Address</span>
+
+                        <strong>
+
+                            <%= escapeHtml(
+                                order.getDeliveryAddress()) %>
+
+                        </strong>
+
+                    </div>
+
+
+                    <div class="detail-row payment-row">
+
+                        <span>Payment Method</span>
+
+                        <strong>
+
+                            <%= "COD".equals(
+                                order.getPaymentMethod())
+                                ? "Cash on Delivery"
+                                : escapeHtml(
+                                    order.getPaymentMethod()) %>
+
+                        </strong>
+
+                    </div>
+
+                </section>
+
+
+                <!-- Action Buttons -->
+
+                <div class="action-buttons">
+
+                    <a href="<%= contextPath %>/orderDetails?orderId=<%= order.getOrderId() %>"
+                       class="details-btn">
+
+                        View Order Details &rarr;
+
+                    </a>
+
+                    <a href="<%= contextPath %>/myOrders"
+                       class="back-btn">
+
+                        &larr; Back to My Orders
+
+                    </a>
 
                 </div>
 
-            </section>
-
-        <% } %>
-
-
-        <!-- Delivery Information -->
-
-        <section class="delivery-card">
-
-            <h2>Delivery Information</h2>
-
-            <div class="detail-row">
-
-                <span>Customer Name</span>
-
-                <strong>
-
-                    <%= escapeHtml(order.getCustomerName()) %>
-
-                </strong>
-
-            </div>
-
-            <div class="detail-row">
-
-                <span>Phone Number</span>
-
-                <strong>
-
-                    <%= escapeHtml(order.getCustomerPhone()) %>
-
-                </strong>
-
-            </div>
-
-            <div class="detail-row">
-
-                <span>Delivery Address</span>
-
-                <strong>
-
-                    <%= escapeHtml(order.getDeliveryAddress()) %>
-
-                </strong>
-
-            </div>
-
-            <div class="detail-row">
-
-                <span>Payment Method</span>
-
-                <strong>
-
-                    <%= "COD".equals(order.getPaymentMethod())
-                        ? "Cash on Delivery"
-                        : escapeHtml(order.getPaymentMethod()) %>
-
-                </strong>
-
-            </div>
-
-        </section>
-
-
-        <!-- Action Buttons -->
-
-        <div class="action-buttons">
-
-            <a href="<%= contextPath %>/orderDetails?orderId=<%= order.getOrderId() %>"
-               class="details-btn">
-
-                View Order Details
-
-            </a>
-
-            <a href="<%= contextPath %>/myOrders"
-               class="back-btn">
-
-                Back to My Orders
-
-            </a>
+            </aside>
 
         </div>
 
@@ -451,7 +707,51 @@
 
     <footer>
 
-        <p>&copy; 2026 FoodHub. All rights reserved.</p>
+        <div class="footer-content">
+
+            <div class="footer-brand">
+
+                <h2>FoodHub<span>.</span></h2>
+
+                <p>Good food, delivered.</p>
+
+            </div>
+
+            <div class="footer-links">
+
+                <a href="<%= contextPath %>/restaurants">
+
+                    Home
+
+                </a>
+
+                <a href="<%= contextPath %>/myOrders">
+
+                    My Orders
+
+                </a>
+
+                <a href="<%= contextPath %>/cart">
+
+                    My Cart
+
+                </a>
+
+                <a href="<%= contextPath %>/profile">
+
+                    My Profile
+
+                </a>
+
+            </div>
+
+        </div>
+
+        <div class="footer-bottom">
+
+            &copy; 2026 FoodHub. All rights reserved.
+
+        </div>
 
     </footer>
 

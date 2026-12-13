@@ -23,7 +23,7 @@ public class UpdateCartServlet extends HttpServlet {
                           HttpServletResponse response)
             throws ServletException, IOException {
 
-        // Check customer login
+        // 1. Check customer login
 
         HttpSession session = request.getSession(false);
 
@@ -40,33 +40,53 @@ public class UpdateCartServlet extends HttpServlet {
 
         try {
 
-            // Receive values from JSP
+            // 2. Receive values from JSP
+
+            int cartId = Integer.parseInt(
+                request.getParameter("cartId"));
 
             int cartItemId = Integer.parseInt(
                 request.getParameter("cartItemId"));
 
             String action = request.getParameter("action");
 
-            CartDAO cartDAO = new CartDAOImpl();
+            if (cartId <= 0 || cartItemId <= 0) {
 
-            // Get customer's cart
-
-            Cart cart = cartDAO.getCartByUserId(userId);
-
-            if (cart == null) {
-
-                response.sendRedirect(
-                    request.getContextPath() + "/cart");
+                response.sendError(
+                    HttpServletResponse.SC_BAD_REQUEST);
 
                 return;
             }
 
+            // Selected cart page URL
+
+            String cartDetailsUrl =
+                request.getContextPath()
+                + "/cartDetails?cartId=" + cartId;
+
+            CartDAO cartDAO = new CartDAOImpl();
+
+            // 3. Verify selected cart ownership
+
+            Cart cart = cartDAO.getCartByIdAndUserId(
+                cartId, userId);
+
+            if (cart == null) {
+
+                response.sendError(
+                    HttpServletResponse.SC_FORBIDDEN);
+
+                return;
+            }
+
+            // 4. Get selected cart items
+
             List<CartItem> items =
-                cartDAO.getCartItems(cart.getCartId());
+                cartDAO.getCartItems(cartId);
 
             CartItem selectedItem = null;
 
-            // Find the selected item in customer's cart
+            // 5. Find selected food item
 
             for (int i = 0; i < items.size(); i++) {
 
@@ -77,6 +97,8 @@ public class UpdateCartServlet extends HttpServlet {
                     break;
                 }
             }
+
+            // Verify item belongs to selected cart
 
             if (selectedItem == null) {
 
@@ -90,15 +112,14 @@ public class UpdateCartServlet extends HttpServlet {
 
             boolean success;
 
-            // 1. Increase quantity
+            // 6. Increase quantity
 
             if ("increase".equals(action)) {
 
                 if (quantity >= 99) {
 
                     response.sendRedirect(
-                        request.getContextPath()
-                        + "/cart?error=maxQuantity");
+                        cartDetailsUrl + "&error=maxQuantity");
 
                     return;
                 }
@@ -110,7 +131,7 @@ public class UpdateCartServlet extends HttpServlet {
 
             }
 
-            // 2. Decrease quantity
+            // 7. Decrease quantity
 
             else if ("decrease".equals(action)) {
 
@@ -118,7 +139,8 @@ public class UpdateCartServlet extends HttpServlet {
 
                 if (quantity <= 0) {
 
-                    success = cartDAO.removeCartItem(cartItemId);
+                    success = cartDAO.removeCartItem(
+                        cartItemId);
 
                 } else {
 
@@ -128,11 +150,12 @@ public class UpdateCartServlet extends HttpServlet {
 
             }
 
-            // 3. Remove food item completely
+            // 8. Remove food item completely
 
             else if ("remove".equals(action)) {
 
-                success = cartDAO.removeCartItem(cartItemId);
+                success = cartDAO.removeCartItem(
+                    cartItemId);
 
             }
 
@@ -146,26 +169,45 @@ public class UpdateCartServlet extends HttpServlet {
                 return;
             }
 
-            // Check operation result
+            // 9. Check operation result
 
             if (success) {
 
-                System.out.println("Cart updated successfully!");
+                // Retrieve remaining items
 
-                response.sendRedirect(
-                    request.getContextPath() + "/cart");
+                List<CartItem> remainingItems =
+                    cartDAO.getCartItems(cartId);
+
+                // If selected cart becomes empty
+
+                if (remainingItems.isEmpty()) {
+
+                    response.sendRedirect(
+                        request.getContextPath() + "/cart");
+
+                } else {
+
+                    // Stay on selected restaurant cart
+
+                    response.sendRedirect(cartDetailsUrl);
+                }
 
             } else {
 
                 response.sendRedirect(
-                    request.getContextPath()
-                    + "/cart?error=updateFailed");
+                    cartDetailsUrl + "&error=updateFailed");
             }
 
         } catch (NumberFormatException e) {
 
             response.sendError(
-                HttpServletResponse.SC_BAD_REQUEST);
+                HttpServletResponse.SC_BAD_REQUEST,
+                "Invalid cart details");
+
+        } catch (IllegalStateException e) {
+
+            throw new ServletException(
+                "Unable to update cart", e);
         }
     }
 }

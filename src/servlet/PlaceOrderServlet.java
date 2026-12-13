@@ -10,8 +10,11 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
+import dao.CartDAO;
+import daoImpl.CartDAOImpl;
 import dao.OrderDAO;
 import daoImpl.OrderDAOImpl;
+import model.Cart;
 
 @WebServlet("/placeOrder")
 public class PlaceOrderServlet extends HttpServlet {
@@ -38,129 +41,177 @@ public class PlaceOrderServlet extends HttpServlet {
 
         int userId = (Integer) session.getAttribute("userId");
 
-        // 2. Receive checkout form details
+        try {
 
-        String fullName = request.getParameter("fullName");
-        String phone = request.getParameter("phone");
-        String address = request.getParameter("address");
-        String city = request.getParameter("city");
-        String pincode = request.getParameter("pincode");
-        String paymentMethod =
-            request.getParameter("paymentMethod");
+            // 2. Receive selected cart ID
 
-        // 3. Check empty fields
+            int cartId = Integer.parseInt(
+                request.getParameter("cartId"));
 
-        if (isEmpty(fullName) ||
-            isEmpty(phone) ||
-            isEmpty(address) ||
-            isEmpty(city) ||
-            isEmpty(pincode) ||
-            isEmpty(paymentMethod)) {
+            if (cartId <= 0) {
 
-            response.sendRedirect(
+                response.sendError(
+                    HttpServletResponse.SC_BAD_REQUEST,
+                    "Invalid cart ID");
+
+                return;
+            }
+
+            // 3. Verify cart ownership
+
+            CartDAO cartDAO = new CartDAOImpl();
+
+            Cart cart = cartDAO.getCartByIdAndUserId(
+                cartId, userId);
+
+            if (cart == null) {
+
+                response.sendError(
+                    HttpServletResponse.SC_FORBIDDEN,
+                    "Invalid cart");
+
+                return;
+            }
+
+            // Checkout URL for selected restaurant
+
+            String checkoutUrl =
                 request.getContextPath()
-                + "/checkout?error=empty");
+                + "/checkout?cartId=" + cartId;
 
-            return;
-        }
+            // 4. Receive checkout form details
 
-        // Remove unnecessary spaces
+            String fullName =
+                request.getParameter("fullName");
 
-        fullName = fullName.trim();
-        phone = phone.trim();
-        address = address.trim();
-        city = city.trim();
-        pincode = pincode.trim();
+            String phone =
+                request.getParameter("phone");
 
-        // 4. Validate name and address length
+            String address =
+                request.getParameter("address");
 
-        if (fullName.length() > 100 ||
-            address.length() > 150 ||
-            city.length() > 50) {
+            String city =
+                request.getParameter("city");
 
-            response.sendRedirect(
-                request.getContextPath()
-                + "/checkout?error=invalidDetails");
+            String pincode =
+                request.getParameter("pincode");
 
-            return;
-        }
+            String paymentMethod =
+                request.getParameter("paymentMethod");
 
-        // 5. Validate mobile number
+            // 5. Check empty fields
 
-        if (!phone.matches("[6-9][0-9]{9}")) {
+            if (isEmpty(fullName) ||
+                isEmpty(phone) ||
+                isEmpty(address) ||
+                isEmpty(city) ||
+                isEmpty(pincode) ||
+                isEmpty(paymentMethod)) {
 
-            response.sendRedirect(
-                request.getContextPath()
-                + "/checkout?error=invalidPhone");
+                response.sendRedirect(
+                    checkoutUrl + "&error=empty");
 
-            return;
-        }
+                return;
+            }
 
-        // 6. Validate pincode
+            // Remove unnecessary spaces
 
-        if (!pincode.matches("[1-9][0-9]{5}")) {
+            fullName = fullName.trim();
+            phone = phone.trim();
+            address = address.trim();
+            city = city.trim();
+            pincode = pincode.trim();
+            paymentMethod = paymentMethod.trim();
 
-            response.sendRedirect(
-                request.getContextPath()
-                + "/checkout?error=invalidPincode");
+            // 6. Validate name and address length
 
-            return;
-        }
+            if (fullName.length() > 100 ||
+                address.length() > 150 ||
+                city.length() > 50) {
 
-        // 7. Validate payment method
+                response.sendRedirect(
+                    checkoutUrl + "&error=invalidDetails");
 
-        if (!"COD".equals(paymentMethod)) {
+                return;
+            }
 
-            response.sendRedirect(
-                request.getContextPath()
-                + "/checkout?error=invalidPayment");
+            // 7. Validate mobile number
 
-            return;
-        }
+            if (!phone.matches("[6-9][0-9]{9}")) {
 
-        // 8. Combine complete delivery address
+                response.sendRedirect(
+                    checkoutUrl + "&error=invalidPhone");
 
-        String deliveryAddress =
-            address + ", " + city + " - " + pincode;
+                return;
+            }
 
-        // 9. Create OrderDAO object
+            // 8. Validate pincode
 
-        OrderDAO orderDAO = new OrderDAOImpl();
+            if (!pincode.matches("[1-9][0-9]{5}")) {
 
-        // 10. Place customer orders
+                response.sendRedirect(
+                    checkoutUrl + "&error=invalidPincode");
 
-        List<Integer> orderIds = orderDAO.placeOrder(
-            userId,
-            fullName,
-            phone,
-            deliveryAddress,
-            paymentMethod
-        );
+                return;
+            }
 
-        // 11. Check order result
+            // 9. Validate payment method
 
-        if (orderIds != null && !orderIds.isEmpty()) {
+            if (!"COD".equals(paymentMethod)) {
 
-            session.setAttribute(
-                "placedOrderIds", orderIds);
+                response.sendRedirect(
+                    checkoutUrl + "&error=invalidPayment");
 
-            System.out.println(
-                "Order placed successfully!");
+                return;
+            }
 
-            System.out.println(
-                "Order IDs: " + orderIds);
+            // 10. Combine complete delivery address
 
-            response.sendRedirect(
-                request.getContextPath()
-                + "/orderSuccess.jsp");
+            String deliveryAddress =
+                address + ", " + city + " - " + pincode;
 
-        } else {
+            // 11. Create OrderDAO object
 
-            System.out.println("Order placement failed!");
+            OrderDAO orderDAO = new OrderDAOImpl();
 
-            response.sendRedirect(
-                request.getContextPath()
-                + "/checkout?error=orderFailed");
+            // 12. Place order from selected restaurant cart
+
+            List<Integer> orderIds = orderDAO.placeOrder(
+                userId,
+                cartId,
+                fullName,
+                phone,
+                deliveryAddress,
+                paymentMethod
+            );
+
+            // 13. Check order result
+
+            if (orderIds != null && !orderIds.isEmpty()) {
+
+                session.setAttribute(
+                    "placedOrderIds", orderIds);
+
+                response.sendRedirect(
+                    request.getContextPath()
+                    + "/orderSuccess.jsp");
+
+            } else {
+
+                response.sendRedirect(
+                    checkoutUrl + "&error=orderFailed");
+            }
+
+        } catch (NumberFormatException e) {
+
+            response.sendError(
+                HttpServletResponse.SC_BAD_REQUEST,
+                "Invalid cart ID");
+
+        } catch (IllegalStateException e) {
+
+            throw new ServletException(
+                "Unable to place order", e);
         }
     }
 

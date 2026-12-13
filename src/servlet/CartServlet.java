@@ -3,6 +3,8 @@ package servlet;
 import java.io.IOException;
 import java.util.List;
 import java.util.ArrayList;
+import java.util.Map;
+import java.util.LinkedHashMap;
 import java.math.BigDecimal;
 
 import jakarta.servlet.ServletException;
@@ -19,13 +21,6 @@ import model.CartItem;
 
 @WebServlet(urlPatterns = "/cart", loadOnStartup = 1)
 public class CartServlet extends HttpServlet {
-
-    @Override
-    public void init() throws ServletException {
-
-        System.out.println(
-            "CartServlet initialized successfully!");
-    }
 
     @Override
     protected void doGet(HttpServletRequest request,
@@ -49,83 +44,130 @@ public class CartServlet extends HttpServlet {
 
         int userId = (Integer) session.getAttribute("userId");
 
-        // 2. Create DAO object
+        try {
 
-        CartDAO cartDAO = new CartDAOImpl();
+            // 2. Create DAO object
 
-        // 3. Get customer cart
+            CartDAO cartDAO = new CartDAOImpl();
 
-        Cart cart = cartDAO.getCartByUserId(userId);
+            // 3. Retrieve all customer carts
 
-        List<CartItem> cartItems = new ArrayList<>();
+            List<Cart> carts =
+                cartDAO.getCartsByUserId(userId);
 
-        BigDecimal totalAmount = BigDecimal.ZERO;
+            List<Cart> activeCarts = new ArrayList<>();
 
-        int totalQuantity = 0;
-        int restaurantCount = 0;
+            // Store restaurant name for each cart
 
-        // 4. Retrieve all cart items
+            Map<Integer, String> restaurantNamesMap =
+                new LinkedHashMap<>();
 
-        if (cart != null) {
+            // Store total price for each cart
 
-            cartItems = cartDAO.getCartItems(
-                cart.getCartId());
+            Map<Integer, BigDecimal> cartTotalsMap =
+                new LinkedHashMap<>();
 
-            totalAmount = cartDAO.calculateTotal(
-                cart.getCartId());
+            // Store quantity for each cart
 
-            int previousRestaurantId = -1;
+            Map<Integer, Integer> cartQuantityMap =
+                new LinkedHashMap<>();
 
-            for (int i = 0; i < cartItems.size(); i++) {
+            int totalQuantity = 0;
 
-                CartItem item = cartItems.get(i);
+            // 4. Process each restaurant cart
 
-                // Calculate total quantity
+            for (int i = 0; i < carts.size(); i++) {
 
-                totalQuantity += item.getQuantity();
+                Cart cart = carts.get(i);
 
-                // Count different restaurants
+                int cartId = cart.getCartId();
 
-                if (item.getRestaurantId()
-                        != previousRestaurantId) {
+                List<CartItem> items =
+                    cartDAO.getCartItems(cartId);
 
-                    restaurantCount++;
+                // Skip empty carts
 
-                    previousRestaurantId =
-                        item.getRestaurantId();
+                if (items.isEmpty()) {
+                    continue;
                 }
+
+                activeCarts.add(cart);
+
+                // Get restaurant name
+
+                String restaurantName =
+                    items.get(0).getRestaurantName();
+
+                if (restaurantName == null ||
+                    restaurantName.trim().isEmpty()) {
+
+                    restaurantName =
+                        "Restaurant #" + cart.getRestaurantId();
+                }
+
+                BigDecimal cartTotal = BigDecimal.ZERO;
+
+                int cartQuantity = 0;
+
+                // Calculate total price and quantity
+
+                for (int j = 0; j < items.size(); j++) {
+
+                    CartItem item = items.get(j);
+
+                    BigDecimal subtotal =
+                        item.getPrice().multiply(
+                            BigDecimal.valueOf(
+                                item.getQuantity()));
+
+                    cartTotal = cartTotal.add(subtotal);
+
+                    cartQuantity += item.getQuantity();
+                }
+
+                // 5. Store cart summary details
+
+                restaurantNamesMap.put(
+                    cartId, restaurantName);
+
+                cartTotalsMap.put(
+                    cartId, cartTotal);
+
+                cartQuantityMap.put(
+                    cartId, cartQuantity);
+
+                totalQuantity += cartQuantity;
             }
+
+            // 6. Send cart summary to JSP
+
+            request.setAttribute(
+                "carts", activeCarts);
+
+            request.setAttribute(
+                "restaurantNamesMap", restaurantNamesMap);
+
+            request.setAttribute(
+                "cartTotalsMap", cartTotalsMap);
+
+            request.setAttribute(
+                "cartQuantityMap", cartQuantityMap);
+
+            request.setAttribute(
+                "totalQuantity", totalQuantity);
+
+            request.setAttribute(
+                "restaurantCount", activeCarts.size());
+
+            // 7. Forward to restaurant cart listing
+
+            request.getRequestDispatcher("/cart.jsp")
+                   .forward(request, response);
+
+        } catch (IllegalStateException e) {
+
+            throw new ServletException(
+                "Unable to retrieve customer carts", e);
         }
-
-        // 5. Send data to JSP
-
-        request.setAttribute("cart", cart);
-
-        request.setAttribute("cartItems", cartItems);
-
-        request.setAttribute("totalAmount", totalAmount);
-
-        request.setAttribute("totalQuantity", totalQuantity);
-
-        request.setAttribute(
-            "restaurantCount", restaurantCount);
-
-        // 6. Display details in terminal
-
-        System.out.println("User ID: " + userId);
-
-        System.out.println(
-            "Total Quantity: " + totalQuantity);
-
-        System.out.println(
-            "Total Restaurants: " + restaurantCount);
-
-        System.out.println(
-            "Total Amount: " + totalAmount);
-
-        // 7. Forward to cart page
-
-        request.getRequestDispatcher("/cart.jsp")
-               .forward(request, response);
     }
 }

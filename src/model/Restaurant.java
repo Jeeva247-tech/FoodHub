@@ -9,6 +9,11 @@ public class Restaurant {
     private String phone;
     private String email;
     private String image;
+    private String status = "ACTIVE";
+
+    // Rating and Review fields
+    private double averageRating;
+    private int reviewCount;
 
     // Default constructor
     public Restaurant() {
@@ -87,4 +92,35 @@ public class Restaurant {
     public void setImage(String image) {
         this.image = image;
     }
+
+    // Average Rating
+
+    public double getAverageRating() {
+        return averageRating;
+    }
+
+    public void setAverageRating(double averageRating) {
+        this.averageRating = averageRating;
+    }
+
+    // Review Count
+
+    public int getReviewCount() {
+        return reviewCount;
+    }
+
+    public void setReviewCount(int reviewCount) {
+        this.reviewCount = reviewCount;
+    }
+    public String getStatus() {
+    return status;
+}
+
+public void setStatus(String status) {
+    this.status = status;
+}
+
+public boolean isActive() {
+    return "ACTIVE".equals(status);
+}
 }

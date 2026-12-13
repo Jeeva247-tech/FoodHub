@@ -1,8 +1,9 @@
-
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
 
 <%
     String contextPath = request.getContextPath();
+
+    response.setHeader("Cache-Control", "no-store");
 %>
 
 <!DOCTYPE html>
@@ -95,6 +96,27 @@
                         <p>
                             Your account has been created.
                             Please sign in to continue.
+                        </p>
+
+                    </div>
+
+                <% } %>
+
+
+                <!-- NEW: Password Change Success Message -->
+
+                <%
+                    if ("true".equals(
+                        request.getParameter("passwordChanged"))) {
+                %>
+
+                    <div class="success-message" role="status">
+
+                        <strong>Password Changed Successfully!</strong>
+
+                        <p>
+                            Your password has been updated.
+                            Please sign in using your new password.
                         </p>
 
                     </div>

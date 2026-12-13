@@ -1,0 +1,694 @@
+/* =========================================
+   CUSTOMER MANAGEMENT PAGE
+========================================= */
+
+.customer-page-heading {
+    margin-bottom: 25px;
+}
+
+.customer-page-label {
+    color: #ea580c;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+}
+
+.customer-page-heading h1 {
+    font-size: 30px;
+    color: #292019;
+    margin: 8px 0;
+}
+
+.customer-page-heading p {
+    font-size: 14px;
+    color: #78716c;
+    line-height: 1.6;
+}
+
+
+/* =========================================
+   STATISTICS CARDS
+========================================= */
+
+.customer-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 28px;
+}
+
+.customer-stat-card {
+    background: #ffffff;
+    border: 1px solid #e7e5e4;
+    border-radius: 14px;
+    padding: 20px;
+
+    display: flex;
+    align-items: center;
+    gap: 14px;
+
+    transition: box-shadow 0.2s ease;
+}
+
+.customer-stat-card:hover {
+    box-shadow: 0 5px 18px rgba(41, 32, 25, 0.06);
+}
+
+.customer-stat-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 23px;
+    font-weight: 700;
+}
+
+
+/* Statistics Icon Colors */
+
+.customer-stat-icon.orange {
+    background: #ffedd5;
+    color: #ea580c;
+}
+
+.customer-stat-icon.blue {
+    background: #dbeafe;
+    color: #2563eb;
+}
+
+.customer-stat-icon.green {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.customer-stat-icon.red {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+
+/* Statistics Information */
+
+.customer-stat-info {
+    min-width: 0;
+}
+
+.customer-stat-info p {
+    color: #78716c;
+    font-size: 12px;
+    font-weight: 500;
+    margin-bottom: 5px;
+}
+
+.customer-stat-info h2 {
+    font-size: 27px;
+    color: #292019;
+    margin-bottom: 4px;
+}
+
+.customer-stat-info span {
+    color: #78716c;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+
+/* =========================================
+   CUSTOMER LIST CARD
+========================================= */
+
+.customer-list-card {
+    background: #ffffff;
+    border: 1px solid #e7e5e4;
+    border-radius: 14px;
+    overflow: hidden;
+}
+
+.customer-list-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+
+    padding: 24px;
+    border-bottom: 1px solid #f0ece8;
+}
+
+.customer-list-header h2 {
+    font-size: 20px;
+    color: #292019;
+    margin-bottom: 6px;
+}
+
+.customer-list-header p {
+    font-size: 13px;
+    color: #78716c;
+    line-height: 1.5;
+}
+
+
+/* =========================================
+   SEARCH FORM
+========================================= */
+
+.customer-search-form {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.customer-search-form input {
+    width: 260px;
+    min-width: 0;
+
+    padding: 12px 14px;
+
+    border: 1px solid #e7e5e4;
+    border-radius: 8px;
+
+    background: #ffffff;
+    color: #292019;
+
+    font-family: inherit;
+    font-size: 13px;
+
+    outline: none;
+    transition: border-color 0.2s ease;
+}
+
+.customer-search-form input::placeholder {
+    color: #a8a29e;
+}
+
+.customer-search-form input:focus {
+    border-color: #ea580c;
+    box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.1);
+}
+
+
+/* Search Button */
+
+.customer-search-btn {
+    padding: 12px 20px;
+
+    background: #ea580c;
+    color: #ffffff;
+
+    border: none;
+    border-radius: 8px;
+
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.customer-search-btn:hover {
+    background: #c2410c;
+}
+
+
+/* Clear Button */
+
+.customer-clear-btn {
+    padding: 11px 15px;
+
+    background: #ffffff;
+    color: #78716c;
+
+    border: 1px solid #e7e5e4;
+    border-radius: 8px;
+
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.customer-clear-btn:hover {
+    background: #fff7ed;
+    color: #ea580c;
+    border-color: #fed7aa;
+}
+
+
+/* =========================================
+   SEARCH RESULT INFORMATION
+========================================= */
+
+.customer-result-info {
+    padding: 15px 24px;
+    background: #fffcf9;
+    border-bottom: 1px solid #f0ece8;
+}
+
+.customer-result-info p {
+    color: #78716c;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.customer-result-info strong {
+    color: #ea580c;
+    font-weight: 700;
+}
+
+
+/* =========================================
+   CUSTOMER TABLE
+========================================= */
+
+.customer-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.customer-table {
+    width: 100%;
+    min-width: 1050px;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.customer-table thead {
+    background: #fff7ed;
+}
+
+.customer-table th {
+    padding: 16px 18px;
+
+    color: #78716c;
+
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+
+    border-bottom: 1px solid #e7e5e4;
+}
+
+.customer-table td {
+    padding: 18px;
+
+    color: #292019;
+    font-size: 13px;
+    vertical-align: middle;
+
+    border-bottom: 1px solid #f0ece8;
+}
+
+.customer-table tbody tr {
+    transition: background 0.2s ease;
+}
+
+.customer-table tbody tr:hover {
+    background: #fffcf9;
+}
+
+.customer-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+
+/* Customer ID */
+
+.customer-id {
+    color: #ea580c;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+
+/* =========================================
+   CUSTOMER PROFILE
+========================================= */
+
+.customer-profile {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 160px;
+}
+
+.customer-avatar {
+    width: 43px;
+    height: 43px;
+
+    background: #ffedd5;
+    color: #ea580c;
+
+    border-radius: 50%;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 17px;
+    font-weight: 700;
+
+    flex-shrink: 0;
+}
+
+.customer-name h4 {
+    font-size: 13px;
+    font-weight: 600;
+    color: #292019;
+    margin-bottom: 5px;
+    overflow-wrap: anywhere;
+}
+
+.customer-name span {
+    color: #78716c;
+    font-size: 11px;
+}
+
+
+/* =========================================
+   CUSTOMER CONTACT
+========================================= */
+
+.customer-contact {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 160px;
+    max-width: 220px;
+}
+
+.customer-email {
+    color: #292019;
+    font-size: 12px;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}
+
+.customer-phone {
+    color: #78716c;
+    font-size: 12px;
+}
+
+.customer-date {
+    color: #57534e;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+
+/* =========================================
+   ORDER COUNTS
+========================================= */
+
+.order-count,
+.delivered-count,
+.cancelled-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 34px;
+    padding: 6px 10px;
+
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.order-count {
+    background: #f5f5f4;
+    color: #44403c;
+}
+
+.delivered-count {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.cancelled-count {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+
+/* =========================================
+   VIEW DETAILS BUTTON
+========================================= */
+
+.view-customer-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 9px 13px;
+
+    background: #fff7ed;
+    color: #ea580c;
+
+    border: 1px solid #fed7aa;
+    border-radius: 7px;
+
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+
+    transition: background 0.2s ease;
+}
+
+.view-customer-btn:not(.disabled):hover {
+    background: #ea580c;
+    color: #ffffff;
+    border-color: #ea580c;
+}
+
+.view-customer-btn.disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+
+/* =========================================
+   TABLE FOOTER
+========================================= */
+
+.customer-table-footer {
+    padding: 18px 24px;
+    border-top: 1px solid #e7e5e4;
+}
+
+.customer-table-footer p {
+    font-size: 12px;
+    color: #78716c;
+}
+
+
+/* =========================================
+   EMPTY STATE
+========================================= */
+
+.customer-empty-state {
+    padding: 65px 20px;
+    text-align: center;
+}
+
+.empty-customer-icon {
+    width: 75px;
+    height: 75px;
+
+    background: #ffedd5;
+    border-radius: 50%;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    margin: 0 auto 20px;
+    font-size: 32px;
+}
+
+.customer-empty-state h3 {
+    color: #292019;
+    font-size: 20px;
+    margin-bottom: 10px;
+}
+
+.customer-empty-state p {
+    color: #78716c;
+    font-size: 14px;
+    line-height: 1.6;
+    margin-bottom: 20px;
+}
+
+
+/* =========================================
+   ERROR MESSAGE
+========================================= */
+
+.customer-error {
+    background: #ffffff;
+    border: 1px solid #fecaca;
+    border-radius: 12px;
+
+    padding: 40px 25px;
+    text-align: center;
+}
+
+.customer-error h3 {
+    color: #b91c1c;
+    font-size: 20px;
+    margin-bottom: 10px;
+}
+
+.customer-error p {
+    color: #78716c;
+    font-size: 14px;
+    margin-bottom: 20px;
+}
+
+
+/* Retry Button */
+
+.retry-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #ea580c;
+    color: #ffffff;
+
+    padding: 11px 20px;
+    border-radius: 8px;
+
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.retry-btn:hover {
+    background: #c2410c;
+}
+
+
+/* =========================================
+   KEYBOARD ACCESSIBILITY
+========================================= */
+
+.customer-search-btn:focus-visible,
+.customer-clear-btn:focus-visible,
+.view-customer-btn:focus-visible,
+.retry-btn:focus-visible {
+    outline: 3px solid #fdba74;
+    outline-offset: 3px;
+}
+
+
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
+
+@media (max-width: 1400px) {
+
+    .customer-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+
+@media (max-width: 1100px) {
+
+    .customer-list-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .customer-search-form {
+        width: 100%;
+    }
+
+    .customer-search-form input {
+        flex: 1;
+        width: auto;
+    }
+
+}
+
+
+@media (max-width: 768px) {
+
+    .customer-page-heading h1 {
+        font-size: 25px;
+    }
+
+    .customer-stats {
+        gap: 12px;
+    }
+
+    .customer-stat-card {
+        padding: 16px;
+        gap: 10px;
+    }
+
+    .customer-stat-icon {
+        width: 40px;
+        height: 40px;
+        font-size: 19px;
+    }
+
+    .customer-stat-info h2 {
+        font-size: 23px;
+    }
+
+    .customer-list-header {
+        padding: 18px;
+    }
+
+    .customer-result-info,
+    .customer-table-footer {
+        padding: 15px 18px;
+    }
+
+}
+
+
+@media (max-width: 480px) {
+
+    .customer-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .customer-search-form {
+        flex-wrap: wrap;
+    }
+
+    .customer-search-form input {
+        flex: 1 1 100%;
+        width: 100%;
+    }
+
+    .customer-search-btn {
+        flex: 1;
+    }
+
+    .customer-empty-state {
+        padding: 40px 15px;
+    }
+
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+
+    .customer-stat-card,
+    .customer-table tbody tr,
+    .customer-search-form input,
+    .customer-search-btn,
+    .view-customer-btn {
+        transition: none;
+    }
+
+}

@@ -23,6 +23,11 @@
 <%
     String contextPath = request.getContextPath();
 
+    // Prevent caching
+
+    response.setHeader("Cache-Control", "no-store");
+
+
     // Check customer login
 
     if (session.getAttribute("userId") == null) {
@@ -31,7 +36,8 @@
         return;
     }
 
-    // Get user information from servlet
+
+    // Receive user information from ProfileServlet
 
     User user = (User) request.getAttribute("user");
 
@@ -41,6 +47,7 @@
         return;
     }
 
+
     // Format account creation date
 
     SimpleDateFormat sdf =
@@ -49,6 +56,7 @@
     String memberSince = user.getCreatedAt() != null
         ? sdf.format(user.getCreatedAt())
         : "Not available";
+
 
     // Get first letter of customer name
 
@@ -62,6 +70,29 @@
                       .substring(0, 1)
                       .toUpperCase();
     }
+
+
+    // Mask customer phone number
+
+    String phone = user.getPhone();
+
+    String maskedPhone = "Not provided";
+
+    if (phone != null && !phone.trim().isEmpty()) {
+
+        phone = phone.trim();
+
+        if (phone.matches("[0-9]{10}")) {
+
+            maskedPhone = phone.substring(0, 2)
+                        + "XXXXXX"
+                        + phone.substring(8);
+
+        } else {
+
+            maskedPhone = "Hidden for privacy";
+        }
+    }
 %>
 
 <!DOCTYPE html>
@@ -74,10 +105,10 @@
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
 
-    <title>FoodHub | My Profile</title>
+    <title>My Profile | FoodHub</title>
 
     <link rel="stylesheet"
-          href="<%= contextPath %>/css/profile.css?v=1">
+          href="<%= contextPath %>/css/profile.css?v=2">
 
 </head>
 
@@ -90,28 +121,43 @@
         <a href="<%= contextPath %>/restaurants"
            class="logo">
 
-            FoodHub
+            FoodHub<span>.</span>
 
         </a>
 
-        <nav>
+        <nav class="nav-links"
+             aria-label="Main navigation">
 
             <a href="<%= contextPath %>/restaurants">
+
                 Home
+
             </a>
 
             <a href="<%= contextPath %>/myOrders">
-                My Orders
-            </a>
 
-            <a href="<%= contextPath %>/cart">
-                Cart
+                My Orders
+
             </a>
 
             <a href="<%= contextPath %>/profile"
-               class="active-link">
+               class="active-link"
+               aria-current="page">
 
-                Profile
+                My Profile
+
+            </a>
+
+            <span class="user-name">
+
+                Hi, <%= escapeHtml(user.getName()) %>
+
+            </span>
+
+            <a href="<%= contextPath %>/cart"
+               class="cart-link">
+
+                &#128722; My Carts
 
             </a>
 
@@ -123,52 +169,105 @@
     <!-- Main Container -->
 
     <main class="profile-container">
-<% if ("true".equals(request.getParameter("updated"))) { %>
 
-    <div class="success-message" role="status">
 
-        Your profile has been updated successfully!
+        <!-- Back Link -->
 
-    </div>
+        <a href="<%= contextPath %>/restaurants"
+           class="back-link">
 
-<% } %>
+            &larr; Back to Home
+
+        </a>
+
+
+        <!-- Compact Page Heading -->
+
         <div class="page-heading">
+
+            <span class="section-label">
+
+                MANAGE YOUR ACCOUNT
+
+            </span>
 
             <h1>My Profile</h1>
 
             <p>
+
                 Manage your personal information
                 and account settings.
+
             </p>
 
         </div>
 
 
-        <!-- Profile Header -->
+        <!-- Profile Update Success Message -->
 
-        <div class="profile-header">
+        <% if ("true".equals(
+                request.getParameter("updated"))) { %>
 
-            <div class="profile-avatar">
+            <div class="success-message" role="status">
 
-                <%= escapeHtml(initial) %>
+                &#10003; Your profile has been updated
+                successfully!
 
             </div>
 
-            <h2>
+        <% } %>
 
-                <%= escapeHtml(user.getName()) %>
 
-            </h2>
+        <!-- Profile Header -->
 
-            <p>FoodHub Member</p>
+        <section class="profile-header">
 
-            <span class="member-badge">
+            <div class="profile-identity">
 
-                <%= escapeHtml(user.getRole()) %>
 
-            </span>
+                <!-- Profile Avatar -->
 
-        </div>
+                <div class="profile-avatar"
+                     aria-hidden="true">
+
+                    <%= escapeHtml(initial) %>
+
+                </div>
+
+
+                <!-- Customer Information -->
+
+                <div class="profile-summary">
+
+                    <h2>
+
+                        <%= escapeHtml(user.getName()) %>
+
+                    </h2>
+
+                    <p>FoodHub Member</p>
+
+                    <span class="member-badge">
+
+                        <%= escapeHtml(user.getRole()) %>
+
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <!-- Edit Profile Button -->
+
+            <a href="<%= contextPath %>/editProfile"
+               class="edit-profile-btn">
+
+                &#9998; Edit Profile
+
+            </a>
+
+        </section>
 
 
         <!-- Profile Layout -->
@@ -180,11 +279,36 @@
 
             <section class="profile-card">
 
-                <h2>Personal Information</h2>
+                <div class="card-heading">
+
+                    <div class="card-icon"
+                         aria-hidden="true">
+
+                        &#128100;
+
+                    </div>
+
+                    <div>
+
+                        <h2>Personal Information</h2>
+
+                        <p>Your registered account details</p>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Full Name -->
 
                 <div class="info-row">
 
-                    <div class="info-icon">👤</div>
+                    <div class="info-icon"
+                         aria-hidden="true">
+
+                        &#128100;
+
+                    </div>
 
                     <div class="info-content">
 
@@ -201,9 +325,16 @@
                 </div>
 
 
+                <!-- Email Address -->
+
                 <div class="info-row">
 
-                    <div class="info-icon">✉</div>
+                    <div class="info-icon"
+                         aria-hidden="true">
+
+                        &#9993;
+
+                    </div>
 
                     <div class="info-content">
 
@@ -220,9 +351,16 @@
                 </div>
 
 
+                <!-- Phone Number -->
+
                 <div class="info-row">
 
-                    <div class="info-icon">📞</div>
+                    <div class="info-icon"
+                         aria-hidden="true">
+
+                        &#128222;
+
+                    </div>
 
                     <div class="info-content">
 
@@ -230,10 +368,7 @@
 
                         <strong>
 
-                            <%= user.getPhone() != null &&
-                                !user.getPhone().trim().isEmpty()
-                                ? escapeHtml(user.getPhone())
-                                : "Not provided" %>
+                            <%= escapeHtml(maskedPhone) %>
 
                         </strong>
 
@@ -242,9 +377,16 @@
                 </div>
 
 
+                <!-- Account Creation Date -->
+
                 <div class="info-row">
 
-                    <div class="info-icon">📅</div>
+                    <div class="info-icon"
+                         aria-hidden="true">
+
+                        &#128197;
+
+                    </div>
 
                     <div class="info-content">
 
@@ -261,12 +403,21 @@
                 </div>
 
 
-               <a href="<%= contextPath %>/editProfile"
-   class="edit-profile-btn">
+                <!-- Privacy Information -->
 
-    Edit Profile
+                <div class="privacy-note">
 
-</a>
+                    <span aria-hidden="true">&#128274;</span>
+
+                    <p>
+
+                        Your phone number is partially hidden
+                        for privacy. You can view or update it
+                        in Edit Profile.
+
+                    </p>
+
+                </div>
 
             </section>
 
@@ -275,16 +426,37 @@
 
             <section class="profile-card">
 
-                <h2>Account Settings</h2>
+                <div class="card-heading">
+
+                    <div class="card-icon"
+                         aria-hidden="true">
+
+                        &#9881;
+
+                    </div>
+
+                    <div>
+
+                        <h2>Account Settings</h2>
+
+                        <p>Manage your FoodHub account</p>
+
+                    </div>
+
+                </div>
 
 
                 <!-- Change Password -->
 
-                <button type="button"
-                        class="setting-item"
-                        disabled>
+                <a href="<%= contextPath %>/changePassword"
+                   class="setting-item">
 
-                    <div class="setting-icon">🔒</div>
+                    <div class="setting-icon"
+                         aria-hidden="true">
+
+                        &#128274;
+
+                    </div>
 
                     <div class="setting-content">
 
@@ -294,9 +466,14 @@
 
                     </div>
 
-                    <span class="arrow">&rsaquo;</span>
+                    <span class="arrow"
+                          aria-hidden="true">
 
-                </button>
+                        &rsaquo;
+
+                    </span>
+
+                </a>
 
 
                 <!-- My Orders -->
@@ -304,7 +481,12 @@
                 <a href="<%= contextPath %>/myOrders"
                    class="setting-item">
 
-                    <div class="setting-icon">📦</div>
+                    <div class="setting-icon"
+                         aria-hidden="true">
+
+                        &#128230;
+
+                    </div>
 
                     <div class="setting-content">
 
@@ -314,37 +496,57 @@
 
                     </div>
 
-                    <span class="arrow">&rsaquo;</span>
+                    <span class="arrow"
+                          aria-hidden="true">
+
+                        &rsaquo;
+
+                    </span>
 
                 </a>
 
 
-                <!-- Shopping Cart -->
+                <!-- My Carts -->
 
                 <a href="<%= contextPath %>/cart"
                    class="setting-item">
 
-                    <div class="setting-icon">🛒</div>
+                    <div class="setting-icon"
+                         aria-hidden="true">
+
+                        &#128722;
+
+                    </div>
 
                     <div class="setting-content">
 
-                        <h3>My Cart</h3>
+                        <h3>My Carts</h3>
 
                         <p>View your selected food items</p>
 
                     </div>
 
-                    <span class="arrow">&rsaquo;</span>
+                    <span class="arrow"
+                          aria-hidden="true">
+
+                        &rsaquo;
+
+                    </span>
 
                 </a>
 
 
-                <!-- Continue Shopping -->
+                <!-- Explore Restaurants -->
 
                 <a href="<%= contextPath %>/restaurants"
                    class="setting-item">
 
-                    <div class="setting-icon">🍴</div>
+                    <div class="setting-icon"
+                         aria-hidden="true">
+
+                        &#127860;
+
+                    </div>
 
                     <div class="setting-content">
 
@@ -354,7 +556,12 @@
 
                     </div>
 
-                    <span class="arrow">&rsaquo;</span>
+                    <span class="arrow"
+                          aria-hidden="true">
+
+                        &rsaquo;
+
+                    </span>
 
                 </a>
 
@@ -369,7 +576,51 @@
 
     <footer>
 
-        <p>&copy; 2026 FoodHub. All rights reserved.</p>
+        <div class="footer-content">
+
+            <div class="footer-brand">
+
+                <h2>FoodHub<span>.</span></h2>
+
+                <p>Good food, delivered.</p>
+
+            </div>
+
+            <div class="footer-links">
+
+                <a href="<%= contextPath %>/restaurants">
+
+                    Home
+
+                </a>
+
+                <a href="<%= contextPath %>/myOrders">
+
+                    My Orders
+
+                </a>
+
+                <a href="<%= contextPath %>/cart">
+
+                    My Cart
+
+                </a>
+
+                <a href="<%= contextPath %>/profile">
+
+                    My Profile
+
+                </a>
+
+            </div>
+
+        </div>
+
+        <div class="footer-bottom">
+
+            &copy; 2026 FoodHub. All rights reserved.
+
+        </div>
 
     </footer>
 

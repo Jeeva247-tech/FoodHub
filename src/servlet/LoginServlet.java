@@ -28,6 +28,8 @@ public class LoginServlet extends HttpServlet {
 
         response.setHeader("Cache-Control", "no-store");
 
+        String contextPath = request.getContextPath();
+
         // Get login details
 
         String email = request.getParameter("email");
@@ -39,8 +41,7 @@ public class LoginServlet extends HttpServlet {
             password == null || password.isBlank()) {
 
             response.sendRedirect(
-                request.getContextPath()
-                + "/login.jsp?error=empty");
+                contextPath + "/login.jsp?error=empty");
 
             return;
         }
@@ -53,8 +54,7 @@ public class LoginServlet extends HttpServlet {
             password.length() > 1024) {
 
             response.sendRedirect(
-                request.getContextPath()
-                + "/login.jsp?error=invalid");
+                contextPath + "/login.jsp?error=invalid");
 
             return;
         }
@@ -84,62 +84,103 @@ public class LoginServlet extends HttpServlet {
             }
         }
 
-        if (validPassword) {
+        // Invalid login
 
-            // Destroy old session
-
-            HttpSession oldSession =
-                request.getSession(false);
-
-            if (oldSession != null) {
-
-                oldSession.invalidate();
-            }
-
-            // Create new session
-
-            HttpSession session =
-                request.getSession(true);
-
-            session.setAttribute(
-                "userId", user.getUserId());
-
-            session.setAttribute(
-                "userName", user.getName());
-
-            session.setAttribute(
-                "userRole", user.getRole());
-
-            // Generate CSRF token
-
-            String csrfToken =
-                UUID.randomUUID().toString();
-
-            session.setAttribute(
-                "csrfToken", csrfToken);
-
-            // Session timeout
-
-            session.setMaxInactiveInterval(30 * 60);
-
-            // Temporary debugging
-
-            System.out.println("Login successful!");
-
-            System.out.println("Login CSRF token created: "
-                + (session.getAttribute("csrfToken") != null));
-
-            // Redirect to homepage
+        if (!validPassword) {
 
             response.sendRedirect(
-                request.getContextPath()
-                + "/restaurants");
+                contextPath + "/login.jsp?error=invalid");
 
-        } else {
-
-            response.sendRedirect(
-                request.getContextPath()
-                + "/login.jsp?error=invalid");
+            return;
         }
+
+        // Get user role from database
+
+        String role = user.getRole();
+
+        // Validate user role
+
+        if (role == null) {
+
+            response.sendRedirect(
+                contextPath + "/login.jsp?error=invalid");
+
+            return;
+        }
+
+        String redirectPath;
+
+        // Role-based redirection
+
+        switch (role) {
+
+            case "SUPER_ADMIN":
+
+                redirectPath = "/admin/dashboard";
+                break;
+
+            case "RESTAURANT_ADMIN":
+
+                redirectPath = "/restaurantAdmin/dashboard";
+                break;
+
+            case "DELIVERY_PARTNER":
+
+                redirectPath = "/delivery/dashboard";
+                break;
+
+            case "CUSTOMER":
+
+                redirectPath = "/restaurants";
+                break;
+
+            default:
+
+                response.sendRedirect(
+                    contextPath + "/login.jsp?error=invalid");
+
+                return;
+        }
+
+        // Destroy old session
+
+        HttpSession oldSession =
+            request.getSession(false);
+
+        if (oldSession != null) {
+
+            oldSession.invalidate();
+        }
+
+        // Create new session
+
+        HttpSession session =
+            request.getSession(true);
+
+        session.setAttribute(
+            "userId", user.getUserId());
+
+        session.setAttribute(
+            "userName", user.getName());
+
+        session.setAttribute(
+            "userRole", role);
+
+        // Generate CSRF token
+
+        String csrfToken =
+            UUID.randomUUID().toString();
+
+        session.setAttribute(
+            "csrfToken", csrfToken);
+
+        // Session timeout
+
+        session.setMaxInactiveInterval(30 * 60);
+
+        // Redirect based on user role
+
+        response.sendRedirect(
+            contextPath + redirectPath);
     }
 }

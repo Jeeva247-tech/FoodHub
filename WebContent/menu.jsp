@@ -2,6 +2,7 @@
 <%@ page import="java.util.List" %>
 <%@ page import="java.util.Set" %>
 <%@ page import="java.util.LinkedHashSet" %>
+<%@ page import="java.util.Locale" %>
 <%@ page import="model.Menu" %>
 <%@ page import="model.Restaurant" %>
 
@@ -47,13 +48,29 @@
         return;
     }
 
+    double averageRating =
+        restaurant.getAverageRating();
+
+    int reviewCount =
+        restaurant.getReviewCount();
+
+    String formattedRating =
+        String.format(Locale.US, "%.1f", averageRating);
+
+    String restaurantImage = restaurant.getImage();
+
+    if (restaurantImage == null ||
+        !restaurantImage.matches(
+            "[a-zA-Z0-9_-]+\\.(jpg|jpeg|png|webp)")) {
+
+        restaurantImage = "default.jpg";
+    }
+
     String added = request.getParameter("added");
 
     String error = request.getParameter("error");
 
     String errorMessage = "";
-
-    // Cart Error Messages
 
     if ("cartFailed".equals(error)) {
 
@@ -83,89 +100,172 @@
     </title>
 
     <link rel="stylesheet"
-          href="<%= contextPath %>/css/menu.css?v=3">
+          href="<%= contextPath %>/css/menu.css?v=5">
 
 </head>
 
 <body>
 
-    <!-- Navigation Bar -->
+    <!-- NAVIGATION BAR -->
 
-    <nav class="navbar">
+    <header class="navbar">
 
         <a class="logo"
            href="<%= contextPath %>/restaurants">
-            FoodHub
+
+            FoodHub<span>.</span>
+
         </a>
 
-        <div class="nav-links">
+        <nav class="nav-links"
+             aria-label="Main navigation">
 
             <a href="<%= contextPath %>/restaurants">
                 Home
             </a>
 
-            <span>
-                Hi, <%= escapeHtml(userName) %>
-            </span>
+            <a href="<%= contextPath %>/myOrders">
+                My Orders
+            </a>
 
-            <!-- Cart Navigation -->
+            <a href="<%= contextPath %>/profile">
+                My Profile
+            </a>
+
+            <span class="user-name">
+
+                Hi, <%= escapeHtml(userName) %>
+
+            </span>
 
             <a class="cart-btn"
                href="<%= contextPath %>/cart">
 
-                Cart
+                &#128722; My Cart
 
             </a>
 
-        </div>
+        </nav>
 
-    </nav>
+    </header>
 
 
-    <!-- Restaurant Details -->
+    <!-- RESTAURANT BANNER -->
 
     <section class="restaurant-banner">
 
-        <a class="back-btn"
-           href="<%= contextPath %>/restaurants">
+        <div class="banner-content">
 
-            &larr; All Restaurants
+            <a class="back-btn"
+               href="<%= contextPath %>/restaurants">
 
-        </a>
+                &larr; All Restaurants
 
-        <h1>
+            </a>
 
-            <%= escapeHtml(restaurant.getRestaurantName()) %>
+            <span class="banner-label">
 
-        </h1>
+                EXPLORE OUR RESTAURANT
 
-        <p>
+            </span>
 
-            <%= escapeHtml(restaurant.getDescription()) %>
+            <h1>
 
-        </p>
+                <%= escapeHtml(
+                    restaurant.getRestaurantName()) %>
 
-        <p class="address">
+            </h1>
 
-            <%= escapeHtml(restaurant.getAddress()) %>
+            <p class="restaurant-description">
 
-        </p>
+                <%= escapeHtml(
+                    restaurant.getDescription()) %>
+
+            </p>
+
+            <p class="address">
+
+                &#128205;
+
+                <%= escapeHtml(
+                    restaurant.getAddress()) %>
+
+            </p>
+
+
+            <!-- RATINGS AND REVIEWS -->
+
+            <div class="menu-restaurant-rating">
+
+                <% if (reviewCount > 0) { %>
+
+                    <span class="menu-rating-badge"
+                          aria-label="<%= formattedRating %> out of 5 stars">
+
+                        &#9733; <%= formattedRating %>
+
+                    </span>
+
+                    <span class="menu-review-count">
+
+                        <%= reviewCount %>
+
+                        <%= reviewCount == 1
+                            ? "review" : "reviews" %>
+
+                    </span>
+
+                <% } else { %>
+
+                    <span class="menu-no-rating">
+
+                        &#9734; Not rated yet
+
+                    </span>
+
+                <% } %>
+
+                <a href="<%= contextPath %>/restaurantReviews?restaurantId=<%= restaurant.getRestaurantId() %>"
+                   class="view-reviews-btn">
+
+                    View Reviews &rarr;
+
+                </a>
+
+            </div>
+
+        </div>
+
+
+        <!-- RESTAURANT IMAGE -->
+
+        <div class="banner-image">
+
+            <img src="<%= contextPath %>/images/<%= escapeHtml(restaurantImage) %>"
+                 alt="<%= escapeHtml(restaurant.getRestaurantName()) %>"
+                 data-fallback="<%= contextPath %>/images/default.jpg"
+                 onerror="this.onerror=null;this.src=this.dataset.fallback;">
+
+        </div>
 
     </section>
 
 
-    <!-- Menu Section -->
+    <!-- MENU SECTION -->
 
     <main class="menu-container">
 
-
-        <!-- Success Message -->
+        <!-- SUCCESS MESSAGE -->
 
         <% if ("true".equals(added)) { %>
 
             <div class="cart-success" role="status">
 
-                Item added to cart successfully!
+                <span>
+
+                    &#10003; Item added to cart successfully!
+
+                </span>
 
                 <a href="<%= contextPath %>/cart">
 
@@ -178,7 +278,7 @@
         <% } %>
 
 
-        <!-- Error Message -->
+        <!-- ERROR MESSAGE -->
 
         <% if (!errorMessage.isEmpty()) { %>
 
@@ -191,13 +291,30 @@
         <% } %>
 
 
-        <!-- Menu Heading -->
+        <!-- MENU HEADING -->
 
         <div class="menu-heading">
 
-            <h2>Explore Our Menu</h2>
+            <div>
 
-            <span id="itemCount">
+                <span class="section-label">
+
+                    FIND YOUR FAVOURITE DISH
+
+                </span>
+
+                <h2>Explore Our Menu</h2>
+
+                <p class="section-description">
+
+                    Delicious choices for every craving.
+
+                </p>
+
+            </div>
+
+            <span id="itemCount"
+                  aria-live="polite">
 
                 <%= menus.size() %> Items
 
@@ -206,55 +323,78 @@
         </div>
 
 
-        <!-- Search Food -->
+        <!-- SEARCH AND CATEGORY FILTER -->
 
-        <input type="text"
-               id="foodSearch"
-               placeholder="Search food items..."
-               oninput="filterMenu()">
+        <div class="menu-filters">
 
+            <div class="search-field">
 
-        <!-- Category Filter -->
+                <label for="foodSearch">
 
-        <select id="categoryFilter"
-                onchange="filterMenu()">
+                    Search food
 
-            <option value="all">
+                </label>
 
-                All Categories
+                <input type="search"
+                       id="foodSearch"
+                       placeholder="Search your favourite food..."
+                       oninput="filterMenu()">
 
-            </option>
-
-            <%
-                Set<String> categories =
-                    new LinkedHashSet<>();
-
-                for (int i = 0; i < menus.size(); i++) {
-
-                    String category =
-                        menus.get(i).getCategory();
-
-                    if (category != null) {
-
-                        categories.add(category);
-                    }
-                }
-
-                for (String category : categories) {
-            %>
-
-                <option value="<%= escapeHtml(category) %>">
-
-                    <%= escapeHtml(category) %>
-
-                </option>
-
-            <% } %>
-
-        </select>
+            </div>
 
 
-        <!-- Dynamic Food Items -->
+            <div class="category-field">
+
+                <label for="categoryFilter">
+
+                    Food category
+
+                </label>
+
+                <select id="categoryFilter"
+                        onchange="filterMenu()">
+
+                    <option value="all">
+
+                        All Categories
+
+                    </option>
+
+                    <%
+                        Set<String> categories =
+                            new LinkedHashSet<>();
+
+                        for (int i = 0; i < menus.size(); i++) {
+
+                            String category =
+                                menus.get(i).getCategory();
+
+                            if (category != null &&
+                                !category.trim().isEmpty()) {
+
+                                categories.add(category);
+                            }
+                        }
+
+                        for (String category : categories) {
+                    %>
+
+                        <option value="<%= escapeHtml(category) %>">
+
+                            <%= escapeHtml(category) %>
+
+                        </option>
+
+                    <% } %>
+
+                </select>
+
+            </div>
+
+        </div>
+
+
+        <!-- DYNAMIC FOOD ITEMS -->
 
         <div class="menu-list">
 
@@ -267,17 +407,16 @@
 
                     if (imageName == null ||
                         !imageName.matches(
-                        "[a-zA-Z0-9_-]+\\.(jpg|jpeg|png|webp)")) {
+                            "[a-zA-Z0-9_-]+\\.(jpg|jpeg|png|webp)")) {
 
                         imageName = "default.jpg";
                     }
             %>
 
-            <div class="food-card"
-                 data-category="<%= escapeHtml(menu.getCategory()) %>">
+            <article class="food-card"
+                     data-category="<%= escapeHtml(menu.getCategory()) %>">
 
-
-                <!-- Food Details -->
+                <!-- FOOD DETAILS -->
 
                 <div class="food-details">
 
@@ -296,7 +435,7 @@
                     <h4 class="price">
 
                         ₹<%= String.format(
-                            java.util.Locale.US,
+                            Locale.US,
                             "%.2f", menu.getPrice()) %>
 
                     </h4>
@@ -310,18 +449,18 @@
                 </div>
 
 
-                <!-- Food Image -->
+                <!-- FOOD IMAGE -->
 
                 <div class="food-image">
 
-                    <img
-                        src="<%= contextPath %>/images/<%= escapeHtml(imageName) %>"
-                        alt="<%= escapeHtml(menu.getItemName()) %>"
-                        data-fallback="<%= contextPath %>/images/default.jpg"
-                        onerror="this.onerror=null;this.src=this.dataset.fallback;">
+                    <img src="<%= contextPath %>/images/<%= escapeHtml(imageName) %>"
+                         alt="<%= escapeHtml(menu.getItemName()) %>"
+                         loading="lazy"
+                         data-fallback="<%= contextPath %>/images/default.jpg"
+                         onerror="this.onerror=null;this.src=this.dataset.fallback;">
 
 
-                    <!-- Add To Cart Form -->
+                    <!-- ADD TO CART FORM -->
 
                     <form action="<%= contextPath %>/addToCart"
                           method="post">
@@ -337,7 +476,7 @@
                         <button type="submit"
                                 class="add-btn">
 
-                            ADD +
+                            Add to Cart <span>+</span>
 
                         </button>
 
@@ -345,36 +484,81 @@
 
                 </div>
 
-            </div>
+            </article>
 
             <% } %>
 
         </div>
 
 
-        <!-- No Search Results -->
+        <!-- NO SEARCH RESULTS -->
 
-        <p id="noResults" hidden>
+        <div id="noResults"
+             <%= menus.isEmpty() ? "" : "hidden" %>>
 
-            No food items found.
+            <div class="empty-icon">
 
-        </p>
+                &#127860;
+
+            </div>
+
+            <h3>No Food Items Found</h3>
+
+            <p>Try another food name or category.</p>
+
+        </div>
 
     </main>
 
 
-    <!-- Footer -->
+    <!-- FOOTER -->
 
     <footer>
 
-        FoodHub | Your Favourite Food Destination
+        <div class="footer-content">
+
+            <div class="footer-brand">
+
+                <h2>FoodHub<span>.</span></h2>
+
+                <p>Good food, delivered.</p>
+
+            </div>
+
+            <div class="footer-links">
+
+                <a href="<%= contextPath %>/restaurants">
+                    Home
+                </a>
+
+                <a href="<%= contextPath %>/myOrders">
+                    My Orders
+                </a>
+
+                <a href="<%= contextPath %>/cart">
+                    My Cart
+                </a>
+
+                <a href="<%= contextPath %>/profile">
+                    My Profile
+                </a>
+
+            </div>
+
+        </div>
+
+        <div class="footer-bottom">
+
+            &copy; 2026 FoodHub. All rights reserved.
+
+        </div>
 
     </footer>
 
 
-    <!-- JavaScript -->
+    <!-- JAVASCRIPT -->
 
-    <script src="<%= contextPath %>/js/menu.js?v=3"></script>
+    <script src="<%= contextPath %>/js/menu.js?v=4"></script>
 
 </body>
 

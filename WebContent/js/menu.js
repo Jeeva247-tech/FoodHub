@@ -26,17 +26,17 @@ function filterMenu() {
 
         if (matchesSearch && matchesCategory) {
 
-            cards[i].style.display = "";
+            cards[i].hidden = false;
             count++;
 
         } else {
 
-            cards[i].style.display = "none";
+            cards[i].hidden = true;
         }
     }
 
     document.getElementById("itemCount").textContent =
-        count + " Items";
+        count + (count === 1 ? " Item" : " Items");
 
     document.getElementById("noResults").hidden =
         count !== 0;
@@ -51,7 +51,7 @@ setTimeout(function () {
 
     if (message) {
 
-        message.style.display = "none";
+        message.hidden = true;
     }
 
 }, 3000);

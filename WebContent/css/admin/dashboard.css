@@ -1,0 +1,508 @@
+/* =========================
+   DASHBOARD HEADING
+========================= */
+
+.dashboard-heading {
+    margin-bottom: 26px;
+}
+
+.dashboard-heading h1 {
+    font-size: 28px;
+    font-weight: 750;
+    color: var(--text);
+    margin-bottom: 7px;
+}
+
+.dashboard-heading p {
+    font-size: 14px;
+    color: var(--muted);
+}
+
+
+/* =========================
+   STATISTICS CARDS
+========================= */
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 26px;
+}
+
+.stat-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px;
+    box-shadow: 0 3px 12px rgba(41, 32, 25, 0.04);
+}
+
+.stat-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.stat-card-top h3 {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+}
+
+.stat-icon {
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+}
+
+.restaurant-icon {
+    background: #ffedd5;
+    color: #c2410c;
+}
+
+.customer-icon {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.order-icon {
+    background: #fef3c7;
+    color: #b45309;
+}
+
+.revenue-icon {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.stat-value {
+    font-size: clamp(22px, 2.2vw, 30px);
+    font-weight: 750;
+    color: var(--text);
+    overflow-wrap: anywhere;
+    margin-bottom: 10px;
+}
+
+.stat-description {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.5;
+}
+
+
+/* =========================
+   CHARTS SECTION
+========================= */
+
+.charts-grid {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr;
+    gap: 22px;
+    margin-bottom: 26px;
+}
+
+.chart-card {
+    min-width: 0;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px;
+    box-shadow: 0 3px 12px rgba(41, 32, 25, 0.04);
+}
+
+.chart-header {
+    margin-bottom: 25px;
+}
+
+.chart-header h2 {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+
+.chart-header p {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+
+/* =========================
+   WEEKLY ORDERS BAR CHART
+========================= */
+
+.bar-chart {
+    display: flex;
+    justify-content: space-around;
+    align-items: flex-end;
+    gap: 12px;
+    height: 240px;
+    padding-top: 15px;
+}
+
+.bar-column {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.bar-track {
+    width: 100%;
+    max-width: 42px;
+    flex: 1;
+    display: flex;
+    align-items: flex-end;
+    background: #fff7ed;
+    border-radius: 7px;
+}
+
+.bar-fill {
+    width: 100%;
+    background: linear-gradient(
+        to top,
+        #ea580c,
+        #fb923c
+    );
+    border-radius: 7px 7px 0 0;
+}
+
+.bar-value {
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.bar-label {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 12px;
+}
+
+
+/* =========================
+   ORDER STATUS DONUT CHART
+========================= */
+
+.donut-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+}
+
+.donut-chart {
+    width: 170px;
+    height: 170px;
+    border-radius: 50%;
+    background: #e7e5e4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.donut-center {
+    width: 125px;
+    height: 125px;
+    background: var(--white);
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.donut-center h3 {
+    font-size: 27px;
+    font-weight: 750;
+}
+
+.donut-center p {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 5px;
+}
+
+.chart-legend {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.legend-dot {
+    width: 10px;
+    height: 10px;
+    flex-shrink: 0;
+    border-radius: 50%;
+}
+
+.legend-delivered {
+    background: #22c55e;
+}
+
+.legend-preparing {
+    background: #f97316;
+}
+
+.legend-active {
+    background: #3b82f6;
+}
+
+.legend-cancelled {
+    background: #ef4444;
+}
+
+.legend-count {
+    margin-left: auto;
+    font-weight: 600;
+    color: var(--text);
+}
+
+
+/* =========================
+   RECENT ORDERS SECTION
+========================= */
+
+.recent-orders {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px;
+    box-shadow: 0 3px 12px rgba(41, 32, 25, 0.04);
+}
+
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.section-header h2 {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.section-header p {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.view-all-btn {
+    padding: 9px 16px;
+    background: #fff7ed;
+    color: var(--primary-dark);
+    border: 1px solid #fed7aa;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+a.view-all-btn:hover {
+    background: var(--primary-dark);
+    color: var(--white);
+}
+
+.view-all-btn.disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+
+
+/* =========================
+   ORDERS TABLE
+========================= */
+
+.table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.orders-table {
+    width: 100%;
+    min-width: 650px;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.orders-table th {
+    background: #fafaf9;
+    padding: 15px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    border-bottom: 1px solid var(--border);
+}
+
+.orders-table td {
+    padding: 17px 15px;
+    font-size: 13px;
+    border-bottom: 1px solid #f0eeec;
+}
+
+.orders-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.orders-table tbody tr:hover {
+    background: #fffbf7;
+}
+
+.order-id {
+    font-weight: 650;
+    color: var(--primary-dark);
+}
+
+.order-amount {
+    font-weight: 650;
+    white-space: nowrap;
+}
+
+
+/* =========================
+   ORDER STATUS BADGES
+========================= */
+
+.status-badge {
+    display: inline-block;
+    padding: 6px 11px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.status-placed {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.status-confirmed {
+    background: #e0e7ff;
+    color: #4338ca;
+}
+
+.status-preparing {
+    background: #ffedd5;
+    color: #c2410c;
+}
+
+.status-out-for-delivery {
+    background: #f3e8ff;
+    color: #7e22ce;
+}
+
+.status-delivered {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.status-cancelled {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+
+/* =========================
+   EMPTY / PENDING DATA
+========================= */
+
+.empty-state {
+    padding: 35px 15px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.dashboard-note {
+    padding: 12px 16px;
+    margin-bottom: 22px;
+    background: #ffedd5;
+    border: 1px solid #fed7aa;
+    border-radius: 8px;
+    color: #9a3412;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+
+/* =========================
+   RESPONSIVE DESIGN
+========================= */
+
+@media (max-width: 1200px) {
+
+    .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .charts-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+
+    .dashboard-heading h1 {
+        font-size: 23px;
+    }
+
+    .stats-grid {
+        gap: 12px;
+    }
+
+    .stat-card {
+        padding: 16px;
+    }
+
+    .chart-card,
+    .recent-orders {
+        padding: 18px;
+    }
+
+    .bar-chart {
+        gap: 8px;
+        height: 210px;
+    }
+
+    .section-header {
+        flex-wrap: wrap;
+    }
+}
+
+@media (max-width: 480px) {
+
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .stat-value {
+        font-size: 26px;
+    }
+
+    .bar-label {
+        font-size: 10px;
+    }
+}

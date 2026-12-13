@@ -6,22 +6,19 @@ public class Cart {
 
     private int cartId;
     private int userId;
+    private int restaurantId;
     private Timestamp createdAt;
-
-    // Default Constructor
 
     public Cart() {
 
     }
 
-    // Parameterized Constructor
-
-    public Cart(int userId) {
+    public Cart(int userId, int restaurantId) {
 
         this.userId = userId;
+        this.restaurantId = restaurantId;
     }
 
-    // Cart ID
 
     public int getCartId() {
 
@@ -33,8 +30,6 @@ public class Cart {
         this.cartId = cartId;
     }
 
-    // User ID
-
     public int getUserId() {
 
         return userId;
@@ -43,6 +38,18 @@ public class Cart {
     public void setUserId(int userId) {
 
         this.userId = userId;
+    }
+
+    // Restaurant ID
+
+    public int getRestaurantId() {
+
+        return restaurantId;
+    }
+
+    public void setRestaurantId(int restaurantId) {
+
+        this.restaurantId = restaurantId;
     }
 
     // Created At

@@ -24,6 +24,8 @@
 <%
     String contextPath = request.getContextPath();
 
+    response.setHeader("Cache-Control", "no-store");
+
     // Check customer login
 
     if (session.getAttribute("userId") == null) {
@@ -35,7 +37,14 @@
     String userName =
         (String) session.getAttribute("userName");
 
-    // Receive details from CheckoutServlet
+
+    // Receive selected cart details
+
+    Integer cartId =
+        (Integer) request.getAttribute("cartId");
+
+    String restaurantName =
+        (String) request.getAttribute("restaurantName");
 
     List<CartItem> cartItems =
         (List<CartItem>) request.getAttribute("cartItems");
@@ -52,16 +61,23 @@
     Integer totalQuantity =
         (Integer) request.getAttribute("totalQuantity");
 
-    Integer restaurantCount =
-        (Integer) request.getAttribute("restaurantCount");
 
-    // Prevent direct access to JSP
+    // Prevent direct JSP access
 
-    if (cartItems == null || cartItems.isEmpty()) {
+    if (cartId == null ||
+        cartId <= 0 ||
+        restaurantName == null ||
+        cartItems == null ||
+        cartItems.isEmpty() ||
+        itemTotal == null ||
+        deliveryFee == null ||
+        totalAmount == null ||
+        totalQuantity == null) {
 
-        response.sendRedirect(contextPath + "/checkout");
+        response.sendRedirect(contextPath + "/cart");
         return;
     }
+
 
     // Checkout error messages
 
@@ -111,10 +127,10 @@
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
 
-    <title>FoodHub | Checkout</title>
+    <title>Checkout | FoodHub</title>
 
     <link rel="stylesheet"
-          href="<%= contextPath %>/css/checkout.css?v=2">
+          href="<%= contextPath %>/css/checkout.css?v=5">
 
 </head>
 
@@ -127,14 +143,23 @@
         <a href="<%= contextPath %>/restaurants"
            class="logo">
 
-            FoodHub
+            FoodHub<span>.</span>
 
         </a>
 
-        <nav>
+        <nav class="nav-links"
+             aria-label="Main navigation">
 
             <a href="<%= contextPath %>/restaurants">
                 Home
+            </a>
+
+            <a href="<%= contextPath %>/myOrders">
+                My Orders
+            </a>
+
+            <a href="<%= contextPath %>/profile">
+                My Profile
             </a>
 
             <span class="user-name">
@@ -143,10 +168,10 @@
 
             </span>
 
-            <a href="<%= contextPath %>/cart"
-               class="cart-link">
+            <a class="cart-link"
+               href="<%= contextPath %>/cart">
 
-                Cart (<%= totalQuantity %>)
+                &#128722; My Carts
 
             </a>
 
@@ -154,19 +179,90 @@
 
     </header>
 
+
     <!-- Main Checkout Container -->
 
     <main class="checkout-container">
 
+        <!-- Back to Cart -->
+
+        <a class="back-link"
+           href="<%= contextPath %>/cartDetails?cartId=<%= cartId %>">
+
+            &larr; Back to Cart
+
+        </a>
+
+
+        <!-- Compact Page Heading -->
+
         <div class="checkout-heading">
+
+            <span class="section-label">
+                FINAL STEP
+            </span>
 
             <h1>Checkout</h1>
 
-            <p>Complete your delivery and payment details.</p>
+            <p>
+
+                Ordering from
+
+                <strong>
+
+                    <%= escapeHtml(restaurantName) %>
+
+                </strong>
+
+            </p>
+
+            <p>
+                Complete your delivery and payment details.
+            </p>
 
         </div>
 
-        <!-- Display Error Message -->
+
+        <!-- Checkout Progress -->
+
+        <div class="checkout-progress"
+             aria-label="Checkout progress">
+
+            <div class="progress-step completed">
+
+                <span class="step-number">
+                    &#10003;
+                </span>
+
+                <span>Cart</span>
+
+            </div>
+
+            <div class="progress-line completed-line"></div>
+
+            <div class="progress-step active"
+                 aria-current="step">
+
+                <span class="step-number">2</span>
+
+                <span>Checkout</span>
+
+            </div>
+
+            <div class="progress-line"></div>
+
+            <div class="progress-step">
+
+                <span class="step-number">3</span>
+
+                <span>Confirmation</span>
+
+            </div>
+
+        </div>
+
+
+        <!-- Error Message -->
 
         <% if (!errorMessage.isEmpty()) { %>
 
@@ -178,21 +274,50 @@
 
         <% } %>
 
+
         <!-- Checkout Form -->
 
         <form action="<%= contextPath %>/placeOrder"
               method="post"
               class="checkout-layout">
 
+            <input type="hidden"
+                   name="cartId"
+                   value="<%= cartId %>">
+
+
             <!-- Left Section -->
 
             <div class="checkout-details">
+
 
                 <!-- Delivery Address -->
 
                 <section class="checkout-card">
 
-                    <h2>1. Delivery Address</h2>
+                    <div class="card-heading">
+
+                        <span class="card-icon"
+                              aria-hidden="true">
+
+                            &#128205;
+
+                        </span>
+
+                        <div>
+
+                            <h2>Delivery Address</h2>
+
+                            <p>
+                                Where should we deliver your food?
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- Full Name -->
 
                     <div class="form-group">
 
@@ -205,10 +330,14 @@
                                name="fullName"
                                value="<%= escapeHtml(userName) %>"
                                placeholder="Enter your full name"
+                               autocomplete="name"
                                maxlength="100"
                                required>
 
                     </div>
+
+
+                    <!-- Phone Number -->
 
                     <div class="form-group">
 
@@ -219,13 +348,17 @@
                         <input type="tel"
                                id="phone"
                                name="phone"
-                               placeholder="Enter mobile number"
+                               placeholder="Enter 10-digit mobile number"
+                               autocomplete="tel-national"
                                pattern="[6-9][0-9]{9}"
                                maxlength="10"
                                inputmode="numeric"
                                required>
 
                     </div>
+
+
+                    <!-- Delivery Address -->
 
                     <div class="form-group">
 
@@ -236,11 +369,15 @@
                         <textarea id="address"
                                   name="address"
                                   placeholder="House number, street, area"
+                                  autocomplete="street-address"
                                   rows="4"
                                   maxlength="150"
                                   required></textarea>
 
                     </div>
+
+
+                    <!-- City and Pincode -->
 
                     <div class="form-row">
 
@@ -254,6 +391,7 @@
                                    id="city"
                                    name="city"
                                    placeholder="Enter city"
+                                   autocomplete="address-level2"
                                    maxlength="50"
                                    required>
 
@@ -269,6 +407,7 @@
                                    id="pincode"
                                    name="pincode"
                                    placeholder="Enter pincode"
+                                   autocomplete="postal-code"
                                    inputmode="numeric"
                                    pattern="[1-9][0-9]{5}"
                                    maxlength="6"
@@ -280,11 +419,32 @@
 
                 </section>
 
+
                 <!-- Payment Method -->
 
                 <section class="checkout-card">
 
-                    <h2>2. Payment Method</h2>
+                    <div class="card-heading">
+
+                        <span class="card-icon"
+                              aria-hidden="true">
+
+                            &#128179;
+
+                        </span>
+
+                        <div>
+
+                            <h2>Payment Method</h2>
+
+                            <p>
+                                Choose your preferred payment method.
+                            </p>
+
+                        </div>
+
+                    </div>
+
 
                     <!-- Cash on Delivery -->
 
@@ -296,7 +456,7 @@
                                checked
                                required>
 
-                        <div>
+                        <div class="payment-details">
 
                             <strong>Cash on Delivery</strong>
 
@@ -304,7 +464,15 @@
 
                         </div>
 
+                        <span class="payment-icon"
+                              aria-hidden="true">
+
+                            &#128181;
+
+                        </span>
+
                     </label>
+
 
                     <!-- UPI Payment -->
 
@@ -315,15 +483,20 @@
                                value="UPI"
                                disabled>
 
-                        <div>
+                        <div class="payment-details">
 
                             <strong>UPI Payment</strong>
 
-                            <p>Coming soon</p>
+                            <p>Pay using your UPI application.</p>
 
                         </div>
 
+                        <span class="coming-soon">
+                            Coming soon
+                        </span>
+
                     </label>
+
 
                     <!-- Card Payment -->
 
@@ -334,19 +507,24 @@
                                value="CARD"
                                disabled>
 
-                        <div>
+                        <div class="payment-details">
 
                             <strong>Credit / Debit Card</strong>
 
-                            <p>Coming soon</p>
+                            <p>Pay using your bank card.</p>
 
                         </div>
+
+                        <span class="coming-soon">
+                            Coming soon
+                        </span>
 
                     </label>
 
                 </section>
 
             </div>
+
 
             <!-- Right Section -->
 
@@ -356,44 +534,37 @@
 
                 <p class="summary-description">
 
-                    <%= totalQuantity %> items from
-                    <%= restaurantCount %> restaurant(s)
+                    <%= totalQuantity %>
+
+                    <%= totalQuantity == 1
+                        ? "item" : "items" %>
+
+                    in your order
 
                 </p>
 
-                <%
-                    int previousRestaurantId = -1;
 
-                    for (int i = 0; i < cartItems.size(); i++) {
+                <!-- Selected Restaurant -->
 
-                        CartItem item = cartItems.get(i);
+                <div class="restaurant-group">
 
-                        if (item.getRestaurantId()
-                            != previousRestaurantId) {
+                    <h3 class="restaurant-name">
 
-                            if (previousRestaurantId != -1) {
-                %>
+                        &#127860;
 
-                            </div>
+                        <%= escapeHtml(restaurantName) %>
 
-                <%
-                            }
-                %>
+                    </h3>
 
-                    <div class="restaurant-group">
 
-                        <h3 class="restaurant-name">
+                    <!-- Display Cart Items -->
 
-                            <%= escapeHtml(
-                                item.getRestaurantName()) %>
+                    <%
+                        for (int i = 0;
+                             i < cartItems.size(); i++) {
 
-                        </h3>
-
-                <%
-                            previousRestaurantId =
-                                item.getRestaurantId();
-                        }
-                %>
+                            CartItem item = cartItems.get(i);
+                    %>
 
                     <div class="summary-item">
 
@@ -409,7 +580,10 @@
                             <p>
 
                                 ₹<%= item.getPrice() %>
-                                × <%= item.getQuantity() %>
+
+                                &times;
+
+                                <%= item.getQuantity() %>
 
                             </p>
 
@@ -423,17 +597,10 @@
 
                     </div>
 
-                <%
-                    }
+                    <% } %>
 
-                    if (previousRestaurantId != -1) {
-                %>
+                </div>
 
-                    </div>
-
-                <%
-                    }
-                %>
 
                 <!-- Bill Details -->
 
@@ -467,18 +634,29 @@
 
                 </div>
 
+
                 <!-- Place Order Button -->
 
                 <button type="submit"
                         class="place-order-btn">
 
-                    Place Order
+                    Place Order &middot; ₹<%= totalAmount %>
 
                 </button>
 
-                <!-- Back to Cart -->
 
-                <a href="<%= contextPath %>/cart"
+                <!-- Payment Information -->
+
+                <p class="payment-note">
+
+                    &#10003; Pay on delivery
+
+                </p>
+
+
+                <!-- Back to Selected Cart -->
+
+                <a href="<%= contextPath %>/cartDetails?cartId=<%= cartId %>"
                    class="back-to-cart">
 
                     &larr; Back to Cart
@@ -490,6 +668,51 @@
         </form>
 
     </main>
+
+
+    <!-- Footer -->
+
+    <footer>
+
+        <div class="footer-content">
+
+            <div class="footer-brand">
+
+                <h2>FoodHub<span>.</span></h2>
+
+                <p>Good food, delivered.</p>
+
+            </div>
+
+            <div class="footer-links">
+
+                <a href="<%= contextPath %>/restaurants">
+                    Home
+                </a>
+
+                <a href="<%= contextPath %>/myOrders">
+                    My Orders
+                </a>
+
+                <a href="<%= contextPath %>/cart">
+                    My Cart
+                </a>
+
+                <a href="<%= contextPath %>/profile">
+                    My Profile
+                </a>
+
+            </div>
+
+        </div>
+
+        <div class="footer-bottom">
+
+            &copy; 2026 FoodHub. All rights reserved.
+
+        </div>
+
+    </footer>
 
 </body>
 

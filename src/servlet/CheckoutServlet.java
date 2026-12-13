@@ -24,6 +24,8 @@ public class CheckoutServlet extends HttpServlet {
                          HttpServletResponse response)
             throws ServletException, IOException {
 
+        response.setHeader("Cache-Control", "no-store");
+
         // 1. Check customer login
 
         HttpSession session = request.getSession(false);
@@ -39,87 +41,131 @@ public class CheckoutServlet extends HttpServlet {
 
         int userId = (Integer) session.getAttribute("userId");
 
-        CartDAO cartDAO = new CartDAOImpl();
+        try {
 
-        // 2. Get customer's cart
+            // 2. Receive selected cart ID
 
-        Cart cart = cartDAO.getCartByUserId(userId);
+            int cartId = Integer.parseInt(
+                request.getParameter("cartId"));
 
-        if (cart == null) {
+            if (cartId <= 0) {
 
-            response.sendRedirect(
-                request.getContextPath() + "/cart");
+                response.sendError(
+                    HttpServletResponse.SC_BAD_REQUEST,
+                    "Invalid cart ID");
 
-            return;
-        }
-
-        // 3. Get all cart items
-
-        List<CartItem> cartItems =
-            cartDAO.getCartItems(cart.getCartId());
-
-        // 4. Check whether cart is empty
-
-        if (cartItems == null || cartItems.isEmpty()) {
-
-            response.sendRedirect(
-                request.getContextPath() + "/cart");
-
-            return;
-        }
-
-        // 5. Calculate item total
-
-        BigDecimal itemTotal =
-            cartDAO.calculateTotal(cart.getCartId());
-
-        // 6. Calculate total quantity and restaurants
-
-        int totalQuantity = 0;
-        int restaurantCount = 0;
-        int previousRestaurantId = -1;
-
-        for (int i = 0; i < cartItems.size(); i++) {
-
-            CartItem item = cartItems.get(i);
-
-            totalQuantity += item.getQuantity();
-
-            if (item.getRestaurantId() != previousRestaurantId) {
-
-                restaurantCount++;
-
-                previousRestaurantId =
-                    item.getRestaurantId();
+                return;
             }
+
+            CartDAO cartDAO = new CartDAOImpl();
+
+            // 3. Get selected cart and verify ownership
+
+            Cart cart = cartDAO.getCartByIdAndUserId(
+                cartId, userId);
+
+            if (cart == null) {
+
+                response.sendError(
+                    HttpServletResponse.SC_NOT_FOUND,
+                    "Cart not found");
+
+                return;
+            }
+
+            // 4. Get selected restaurant cart items
+
+            List<CartItem> cartItems =
+                cartDAO.getCartItems(cartId);
+
+            // 5. Check whether selected cart is empty
+
+            if (cartItems.isEmpty()) {
+
+                response.sendRedirect(
+                    request.getContextPath() + "/cart");
+
+                return;
+            }
+
+            // 6. Calculate item total and quantity
+
+            BigDecimal itemTotal = BigDecimal.ZERO;
+
+            int totalQuantity = 0;
+
+            for (int i = 0; i < cartItems.size(); i++) {
+
+                CartItem item = cartItems.get(i);
+
+                BigDecimal subtotal =
+                    item.getPrice().multiply(
+                        BigDecimal.valueOf(
+                            item.getQuantity()));
+
+                itemTotal = itemTotal.add(subtotal);
+
+                totalQuantity += item.getQuantity();
+            }
+
+            // 7. Get restaurant details
+
+            String restaurantName =
+                cartItems.get(0).getRestaurantName();
+
+            int restaurantCount = 1;
+
+            // 8. Calculate delivery fee
+
+            BigDecimal deliveryFee =
+                BigDecimal.valueOf(40);
+
+            // 9. Calculate final amount
+
+            BigDecimal totalAmount =
+                itemTotal.add(deliveryFee);
+
+            // 10. Send details to checkout.jsp
+
+            request.setAttribute("cart", cart);
+
+            request.setAttribute("cartId", cartId);
+
+            request.setAttribute("restaurantId",
+                cart.getRestaurantId());
+
+            request.setAttribute("restaurantName",
+                restaurantName);
+
+            request.setAttribute("cartItems", cartItems);
+
+            request.setAttribute("itemTotal", itemTotal);
+
+            request.setAttribute("deliveryFee", deliveryFee);
+
+            request.setAttribute("totalAmount", totalAmount);
+
+            request.setAttribute("totalQuantity",
+                totalQuantity);
+
+            request.setAttribute("restaurantCount",
+                restaurantCount);
+
+            // 11. Forward to checkout page
+
+            request.getRequestDispatcher("/checkout.jsp")
+                   .forward(request, response);
+
+        } catch (NumberFormatException e) {
+
+            response.sendError(
+                HttpServletResponse.SC_BAD_REQUEST,
+                "Invalid cart ID");
+
+        } catch (IllegalStateException e) {
+
+            throw new ServletException(
+                "Unable to load checkout", e);
         }
-
-        // 7. Calculate delivery fee
-
-        BigDecimal deliveryFee = BigDecimal.valueOf(40);
-
-        // 8. Calculate final amount
-
-        BigDecimal totalAmount = itemTotal.add(deliveryFee);
-
-        // 9. Send details to checkout.jsp
-
-        request.setAttribute("cart", cart);
-        request.setAttribute("cartItems", cartItems);
-        request.setAttribute("itemTotal", itemTotal);
-        request.setAttribute("deliveryFee", deliveryFee);
-        request.setAttribute("totalAmount", totalAmount);
-        request.setAttribute("totalQuantity", totalQuantity);
-        request.setAttribute("restaurantCount", restaurantCount);
-
-        System.out.println("Checkout loaded successfully!");
-        System.out.println("Total items: " + totalQuantity);
-        System.out.println("Restaurants: " + restaurantCount);
-        System.out.println("Total amount: " + totalAmount);
-
-        // 10. Forward to checkout page
-
-        request.getRequestDispatcher("/checkout.jsp")
-               .forward(request, response);
     }
 }

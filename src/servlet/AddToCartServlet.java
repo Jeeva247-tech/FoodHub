@@ -10,9 +10,14 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
 import dao.CartDAO;
+import dao.RestaurantDAO;
+
 import daoImpl.CartDAOImpl;
+import daoImpl.RestaurantDAOImpl;
+
 import model.Cart;
 import model.CartItem;
+import model.Restaurant;
 
 @WebServlet("/addToCart")
 public class AddToCartServlet extends HttpServlet {
@@ -22,6 +27,13 @@ public class AddToCartServlet extends HttpServlet {
                           HttpServletResponse response)
             throws ServletException, IOException {
 
+        request.setCharacterEncoding("UTF-8");
+
+        response.setHeader("Cache-Control", "no-store");
+
+        String contextPath = request.getContextPath();
+
+
         // 1. Check customer login
 
         HttpSession session = request.getSession(false);
@@ -30,7 +42,19 @@ public class AddToCartServlet extends HttpServlet {
             session.getAttribute("userId") == null) {
 
             response.sendRedirect(
-                request.getContextPath() + "/login.jsp");
+                contextPath + "/login.jsp");
+
+            return;
+        }
+
+
+        // 2. Check customer role
+
+        if (!"CUSTOMER".equals(
+                session.getAttribute("userRole"))) {
+
+            response.sendError(403,
+                "Only customers can add food to cart");
 
             return;
         }
@@ -39,7 +63,7 @@ public class AddToCartServlet extends HttpServlet {
 
         try {
 
-            // 2. Receive food details
+            // 3. Receive food and restaurant details
 
             int menuId = Integer.parseInt(
                 request.getParameter("menuId"));
@@ -55,26 +79,64 @@ public class AddToCartServlet extends HttpServlet {
                 return;
             }
 
+
+            // 4. Retrieve restaurant details
+
+            RestaurantDAO restaurantDAO =
+                    new RestaurantDAOImpl();
+
+            Restaurant restaurant =
+                    restaurantDAO.getRestaurantById(restaurantId);
+
+
+            // 5. Check whether restaurant exists
+
+            if (restaurant == null) {
+
+                response.sendError(
+                    404, "Restaurant not found");
+
+                return;
+            }
+
+
+            // 6. Check restaurant status
+
+            if (!restaurant.isActive()) {
+
+                response.sendRedirect(
+                    contextPath + "/restaurants");
+
+                return;
+            }
+
+
+            // 7. Create CartDAO object
+
             CartDAO cartDAO = new CartDAOImpl();
 
-            // 3. Check existing customer cart
 
-            Cart cart = cartDAO.getCartByUserId(userId);
+            // 8. Check restaurant-specific cart
+
+            Cart cart = cartDAO.getCartByUserAndRestaurant(
+                userId, restaurantId);
 
             int cartId;
 
-            // 4. Create cart if it does not exist
+
+            // 9. Create new cart if it does not exist
 
             if (cart == null) {
 
-                Cart newCart = new Cart(userId);
+                Cart newCart = new Cart(
+                    userId, restaurantId);
 
                 cartId = cartDAO.createCart(newCart);
 
                 if (cartId <= 0) {
 
                     response.sendRedirect(
-                        request.getContextPath()
+                        contextPath
                         + "/menu?restaurantId=" + restaurantId
                         + "&error=cartFailed");
 
@@ -83,34 +145,36 @@ public class AddToCartServlet extends HttpServlet {
 
             } else {
 
+                // Reuse existing restaurant cart
+
                 cartId = cart.getCartId();
             }
 
-            // 5. Create cart item
+
+            // 10. Create cart item object
 
             CartItem cartItem = new CartItem(
                 cartId, menuId, 1);
 
-            // 6. Add food to cart
+
+            // 11. Add food to selected restaurant cart
 
             boolean success = cartDAO.addCartItem(cartItem);
 
-            // 7. Check result
+
+            // 12. Check result
 
             if (success) {
 
-                System.out.println(
-                    "Food added to cart successfully!");
-
                 response.sendRedirect(
-                    request.getContextPath()
+                    contextPath
                     + "/menu?restaurantId=" + restaurantId
                     + "&added=true");
 
             } else {
 
                 response.sendRedirect(
-                    request.getContextPath()
+                    contextPath
                     + "/menu?restaurantId=" + restaurantId
                     + "&error=addFailed");
             }
@@ -120,6 +184,11 @@ public class AddToCartServlet extends HttpServlet {
             response.sendError(
                 HttpServletResponse.SC_BAD_REQUEST,
                 "Invalid food details");
+
+        } catch (IllegalStateException e) {
+
+            throw new ServletException(
+                "Unable to process cart request", e);
         }
     }
 }

@@ -7,9 +7,10 @@ import model.OrderItem;
 
 public interface OrderDAO {
 
-    // Place orders from multiple restaurants
+    // Place order from selected restaurant cart
 
     List<Integer> placeOrder(int userId,
+                             int cartId,
                              String customerName,
                              String customerPhone,
                              String deliveryAddress,
@@ -37,5 +38,7 @@ public interface OrderDAO {
                               int restaurantId,
                               String orderStatus);
 
-    boolean cancelOrder(int orderId, int userId);                          
+    // Cancel customer order
+
+    boolean cancelOrder(int orderId, int userId);
 }

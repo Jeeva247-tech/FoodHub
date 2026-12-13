@@ -1,8 +1,10 @@
-<%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ page contentType="text/html;charset=UTF-8"
+         pageEncoding="UTF-8" %>
+
 <%@ page import="java.util.List" %>
+<%@ page import="java.util.Map" %>
 <%@ page import="java.math.BigDecimal" %>
 <%@ page import="model.Cart" %>
-<%@ page import="model.CartItem" %>
 
 <%!
     private String escapeHtml(String value) {
@@ -27,6 +29,8 @@
     String userName =
         (String) session.getAttribute("userName");
 
+    // 1. Check customer login
+
     if (userName == null ||
         session.getAttribute("userId") == null) {
 
@@ -34,14 +38,22 @@
         return;
     }
 
-    Cart cart =
-        (Cart) request.getAttribute("cart");
+    // 2. Receive cart summaries from CartServlet
 
-    List<CartItem> cartItems =
-        (List<CartItem>) request.getAttribute("cartItems");
+    List<Cart> carts =
+        (List<Cart>) request.getAttribute("carts");
 
-    BigDecimal totalAmount =
-        (BigDecimal) request.getAttribute("totalAmount");
+    Map<Integer, String> restaurantNamesMap =
+        (Map<Integer, String>)
+        request.getAttribute("restaurantNamesMap");
+
+    Map<Integer, BigDecimal> cartTotalsMap =
+        (Map<Integer, BigDecimal>)
+        request.getAttribute("cartTotalsMap");
+
+    Map<Integer, Integer> cartQuantityMap =
+        (Map<Integer, Integer>)
+        request.getAttribute("cartQuantityMap");
 
     Integer totalQuantity =
         (Integer) request.getAttribute("totalQuantity");
@@ -49,14 +61,20 @@
     Integer restaurantCount =
         (Integer) request.getAttribute("restaurantCount");
 
-    if (cartItems == null || totalAmount == null ||
-        totalQuantity == null || restaurantCount == null) {
+    // 3. Prevent direct JSP access
+
+    if (carts == null ||
+        restaurantNamesMap == null ||
+        cartTotalsMap == null ||
+        cartQuantityMap == null ||
+        totalQuantity == null ||
+        restaurantCount == null) {
 
         response.sendRedirect(contextPath + "/cart");
         return;
     }
 
-    // Error messages
+    // 4. Error messages
 
     String error = request.getParameter("error");
 
@@ -65,7 +83,7 @@
     if ("updateFailed".equals(error)) {
 
         errorMessage =
-            "Unable to update quantity. Please try again.";
+            "Unable to update cart. Please try again.";
 
     } else if ("maxQuantity".equals(error)) {
 
@@ -84,10 +102,10 @@
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
 
-    <title>Shopping Cart | FoodHub</title>
+    <title>My Carts | FoodHub</title>
 
     <link rel="stylesheet"
-          href="<%= contextPath %>/css/cart.css?v=3">
+          href="<%= contextPath %>/css/cart.css?v=7">
 
 </head>
 
@@ -95,46 +113,73 @@
 
     <!-- Navigation Bar -->
 
-    <nav class="navbar">
+   <header class="navbar">
 
-        <a class="logo"
-           href="<%= contextPath %>/restaurants">
+    <a class="logo"
+       href="<%= contextPath %>/restaurants">
 
-            FoodHub
+        FoodHub<span>.</span>
 
+    </a>
+
+    <nav class="nav-links">
+
+        <a href="<%= contextPath %>/restaurants">
+            Home
         </a>
 
-        <div class="nav-links">
+        <a href="<%= contextPath %>/myOrders">
+            My Orders
+        </a>
 
-            <a href="<%= contextPath %>/restaurants">
-                Home
-            </a>
+        <a href="<%= contextPath %>/profile">
+            My Profile
+        </a>
 
-            <span>
-                Hi, <%= escapeHtml(userName) %>
-            </span>
+        <span class="user-name">
+            Hi, <%= escapeHtml(userName) %>
+        </span>
 
-            <span class="cart-count">
-                Cart (<%= totalQuantity %>)
-            </span>
+        <span class="cart-count">
 
-        </div>
+            &#128722; Cart (<%= totalQuantity %>)
+
+        </span>
 
     </nav>
 
+</header>
+        
 
-    <!-- Shopping Cart -->
 
-    <main class="cart-container">
+    <!-- Main Cart Container -->
 
-        <h1>Your Shopping Cart</h1>
+<div class="cart-heading">
 
-        <p class="cart-description">
+    <span class="section-label">
+        YOUR FAVOURITE FOOD
+    </span>
 
-            <%= totalQuantity %> items from
-            <%= restaurantCount %> restaurant(s)
+    <h1>My Carts</h1>
 
-        </p>
+    <p class="cart-description">
+
+        <%= totalQuantity %>
+
+        <%= totalQuantity == 1
+            ? "item" : "items" %>
+
+        from
+
+        <%= restaurantCount %>
+
+        <%= restaurantCount == 1
+            ? "restaurant" : "restaurants" %>
+
+    </p>
+
+</div>
+               
 
 
         <!-- Error Message -->
@@ -150,11 +195,15 @@
         <% } %>
 
 
-        <% if (cart == null || cartItems.isEmpty()) { %>
+        <!-- Empty Cart -->
 
-            <!-- Empty Cart -->
+        <% if (carts.isEmpty()) { %>
 
             <div class="empty-cart">
+
+                <div class="empty-cart-icon">
+                    &#128722;
+                </div>
 
                 <h2>Your cart is empty!</h2>
 
@@ -170,276 +219,185 @@
                 </a>
 
             </div>
+            <footer>
+
+    <div class="footer-content">
+
+        <div class="footer-brand">
+
+            <h2>FoodHub<span>.</span></h2>
+
+            <p>Good food, delivered.</p>
+
+        </div>
+
+        <div class="footer-links">
+
+            <a href="<%= contextPath %>/restaurants">
+                Home
+            </a>
+
+            <a href="<%= contextPath %>/myOrders">
+                My Orders
+            </a>
+
+            <a href="<%= contextPath %>/cart">
+                My Cart
+            </a>
+
+            <a href="<%= contextPath %>/profile">
+                My Profile
+            </a>
+
+        </div>
+
+    </div>
+
+    <div class="footer-bottom">
+
+        &copy; 2026 FoodHub. All rights reserved.
+
+    </div>
+
+</footer>
 
         <% } else { %>
 
-            <div class="cart-layout">
 
-                <!-- Cart Items -->
+            <!-- Restaurant Cart List -->
 
-                <section class="cart-items">
+            <div class="restaurant-cart-list">
 
-                    <h2>
-                        Selected Items (<%= totalQuantity %>)
-                    </h2>
+                <%
+                    for (int i = 0;
+                         i < carts.size(); i++) {
 
-                    <%
-                        int previousRestaurantId = -1;
+                        Cart cart = carts.get(i);
 
-                        for (int i = 0;
-                             i < cartItems.size(); i++) {
+                        int cartId = cart.getCartId();
 
-                            CartItem item = cartItems.get(i);
+                        String restaurantName =
+                            restaurantNamesMap.get(cartId);
 
-                            // Check for a new restaurant
+                        BigDecimal cartTotal =
+                            cartTotalsMap.get(cartId);
 
-                            if (item.getRestaurantId()
-                                    != previousRestaurantId) {
+                        Integer cartQuantity =
+                            cartQuantityMap.get(cartId);
 
-                                // Close previous restaurant group
+                        if (restaurantName == null ||
+                            cartTotal == null ||
+                            cartQuantity == null) {
 
-                                if (previousRestaurantId != -1) {
-                    %>
+                            continue;
+                        }
+                %>
 
-                                    </div>
 
-                    <%
-                                }
-                    %>
+                <!-- Individual Restaurant Card -->
 
-                    <!-- Restaurant Group -->
+                <section class="restaurant-cart-card">
 
-                    <div class="restaurant-group">
 
-                        <div class="restaurant-header">
+                    <!-- Restaurant Icon -->
 
-                            <h3 class="restaurant-name">
+                    <div class="restaurant-icon">
 
-                                <%= escapeHtml(
-                                    item.getRestaurantName()) %>
+                        &#127860;
 
-                            </h3>
+                    </div>
 
-                            <a class="restaurant-menu-link"
-                               href="<%= contextPath %>/menu?restaurantId=<%= item.getRestaurantId() %>">
 
-                                View Menu &rarr;
+                    <!-- Restaurant Details -->
 
-                            </a>
+                    <div class="restaurant-info">
 
-                        </div>
+                        <h2>
 
-                    <%
-                                previousRestaurantId =
-                                    item.getRestaurantId();
-                            }
+                            <%= escapeHtml(
+                                restaurantName) %>
 
-                            // Food image validation
+                        </h2>
 
-                            String imageName = item.getImage();
+                        <p class="restaurant-item-count">
 
-                            if (imageName == null ||
-                                !imageName.matches(
-                                "[a-zA-Z0-9_-]+\\.(jpg|jpeg|png|webp)")) {
+                            <%= cartQuantity %>
 
-                                imageName = "default.jpg";
-                            }
-                    %>
+                            <%= cartQuantity == 1
+                                ? "item" : "items" %>
 
-                        <!-- Food Card -->
+                            in your cart
 
-                        <div class="cart-card">
+                        </p>
 
-                            <!-- Food Image -->
 
-                            <img class="food-image"
-                                 src="<%= contextPath %>/images/<%= escapeHtml(imageName) %>"
-                                 alt="<%= escapeHtml(item.getItemName()) %>"
-                                 data-fallback="<%= contextPath %>/images/default.jpg"
-                                 onerror="this.onerror=null;this.src=this.dataset.fallback;">
+                        <!-- View Restaurant Menu -->
 
+                        <a class="view-menu-link"
+                           href="<%= contextPath %>/menu?restaurantId=<%= cart.getRestaurantId() %>">
 
-                            <!-- Food Details -->
+                            View Menu &rarr;
 
-                            <div class="food-details">
+                        </a>
 
-                                <h3>
+                    </div>
 
-                                    <%= escapeHtml(
-                                        item.getItemName()) %>
 
-                                </h3>
+                    <!-- Restaurant Cart Total -->
 
-                                <p class="item-price">
+                    <div class="restaurant-cart-price">
 
-                                    ₹<%= item.getPrice() %>
+                        <span>Cart Total</span>
 
-                                </p>
+                        <strong>
 
+                            ₹<%= cartTotal %>
 
-                                <!-- Quantity Controls -->
+                        </strong>
 
-                                <form action="<%= contextPath %>/updateCart"
-                                      method="post"
-                                      class="quantity-control">
+                    </div>
 
-                                    <input type="hidden"
-                                           name="cartItemId"
-                                           value="<%= item.getCartItemId() %>">
 
+                    <!-- View Individual Cart -->
 
-                                    <!-- Minus Button -->
+                    <a class="view-cart-btn"
+                       href="<%= contextPath %>/cartDetails?cartId=<%= cartId %>">
 
-                                    <button type="submit"
-                                            name="action"
-                                            value="decrease"
-                                            aria-label="Decrease quantity">
-
-                                        -
-
-                                    </button>
-
-
-                                    <!-- Current Quantity -->
-
-                                    <span>
-
-                                        <%= item.getQuantity() %>
-
-                                    </span>
-
-
-                                    <!-- Plus Button -->
-
-                                    <button type="submit"
-                                            name="action"
-                                            value="increase"
-                                            aria-label="Increase quantity">
-
-                                        +
-
-                                    </button>
-
-                                </form>
-
-
-                                <!-- Remove Button -->
-
-                               <form action="<%= contextPath %>/updateCart"
-      method="post"
-      class="remove-form">
-
-    <input type="hidden"
-           name="cartItemId"
-           value="<%= item.getCartItemId() %>">
-
-    <button class="remove-btn"
-            type="submit"
-            name="action"
-            value="remove">
-
-        Remove
-
-    </button>
-
-</form>
-
-                            </div>
-
-
-                            <!-- Subtotal -->
-
-                            <div class="subtotal">
-
-                                ₹<%= item.getSubtotal() %>
-
-                            </div>
-
-                        </div>
-
-                    <% } %>
-
-
-                    <!-- Close Last Restaurant Group -->
-
-                    <% if (previousRestaurantId != -1) { %>
-
-                        </div>
-
-                    <% } %>
-
-
-                    <!-- Continue Shopping -->
-
-                    <a class="continue-btn"
-                       href="<%= contextPath %>/restaurants">
-
-                        &larr; Continue Shopping
+                        View Cart
+
+                        <span aria-hidden="true">
+                            &rarr;
+                        </span>
 
                     </a>
 
                 </section>
 
+                <% } %>
 
-                <!-- Bill Summary -->
-
-                <aside class="bill-summary">
-
-                    <h2>Bill Details</h2>
-
-                    <div class="bill-row">
-
-                        <span>Total Restaurants</span>
-
-                        <span>
-                            <%= restaurantCount %>
-                        </span>
-
-                    </div>
-
-                    <div class="bill-row">
-
-                        <span>Total Items</span>
-
-                        <span>
-                            <%= totalQuantity %>
-                        </span>
-
-                    </div>
-
-                    <div class="bill-row">
-
-                        <span>Item Total</span>
-
-                        <span>
-                            ₹<%= totalAmount %>
-                        </span>
-
-                    </div>
-
-                    <hr>
-
-                    <div class="bill-total">
-
-                        <span>To Pay</span>
-
-                        <span>
-                            ₹<%= totalAmount %>
-                        </span>
-
-                    </div>
+            </div>
 
 
-                    <!-- Checkout Button -->
+            <!-- Cart Information -->
 
-                    <a href="<%= contextPath %>/checkout"
-   class="checkout-btn">
+            <div class="cart-note">
 
-    Proceed to Checkout
+                Each restaurant has a separate cart.
+                You can review and place orders individually.
 
-</a>
+            </div>
 
-                </aside>
+
+            <!-- Continue Shopping -->
+
+            <div class="cart-actions">
+
+                <a class="continue-btn"
+                   href="<%= contextPath %>/restaurants">
+
+                    &larr; Continue Shopping
+
+                </a>
 
             </div>
 

@@ -8,6 +8,7 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 
 import dao.MenuDAO;
 import dao.RestaurantDAO;
@@ -25,16 +26,38 @@ public class MenuServlet extends HttpServlet {
                          HttpServletResponse response)
             throws ServletException, IOException {
 
-        // 1. Get restaurant ID from URL
+        response.setHeader("Cache-Control", "no-store");
+
+        String contextPath = request.getContextPath();
+
+
+        // 1. Check customer login
+
+        HttpSession session = request.getSession(false);
+
+        if (session == null ||
+            session.getAttribute("userId") == null) {
+
+            response.sendRedirect(contextPath + "/login.jsp");
+            return;
+        }
+
+
+        // 2. Get restaurant ID from URL
+
         String id = request.getParameter("restaurantId");
 
         int restaurantId;
 
-        // 2. Validate restaurant ID
+
+        // 3. Validate restaurant ID
+
         try {
+
             restaurantId = Integer.parseInt(id);
 
             if (restaurantId <= 0) {
+
                 response.sendError(400, "Invalid restaurant ID");
                 return;
             }
@@ -45,35 +68,52 @@ public class MenuServlet extends HttpServlet {
             return;
         }
 
-        // 3. Create DAO objects
+
+        // 4. Create DAO objects
+
         RestaurantDAO restaurantDAO = new RestaurantDAOImpl();
 
         MenuDAO menuDAO = new MenuDAOImpl();
 
-        // 4. Retrieve restaurant details
+
+        // 5. Retrieve restaurant details
+
         Restaurant restaurant =
                 restaurantDAO.getRestaurantById(restaurantId);
 
         if (restaurant == null) {
+
             response.sendError(404, "Restaurant not found");
             return;
         }
 
-        // 5. Retrieve restaurant food items
+
+        // 6. Check restaurant status
+
+        if (!restaurant.isActive()) {
+
+            response.sendRedirect(
+                    contextPath + "/restaurants");
+
+            return;
+        }
+
+
+        // 7. Retrieve restaurant food items
+
         List<Menu> menus =
                 menuDAO.getMenusByRestaurantId(restaurantId);
 
-        // 6. Send data to JSP
+
+        // 8. Send data to JSP
+
         request.setAttribute("restaurant", restaurant);
+
         request.setAttribute("menus", menus);
 
-        // Testing message
-        System.out.println("Restaurant: "
-                + restaurant.getRestaurantName());
 
-        System.out.println("Total Food Items: " + menus.size());
+        // 9. Forward to menu.jsp
 
-        // 7. Forward to menu.jsp
         request.getRequestDispatcher("/menu.jsp")
                .forward(request, response);
     }

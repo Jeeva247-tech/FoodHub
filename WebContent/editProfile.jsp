@@ -22,6 +22,11 @@
 <%
     String contextPath = request.getContextPath();
 
+    // Prevent caching
+
+    response.setHeader("Cache-Control", "no-store");
+
+
     // Check customer login
 
     if (session.getAttribute("userId") == null) {
@@ -29,6 +34,7 @@
         response.sendRedirect(contextPath + "/login.jsp");
         return;
     }
+
 
     // Get customer information
 
@@ -42,6 +48,21 @@
         response.sendRedirect(contextPath + "/editProfile");
         return;
     }
+
+
+    // Get first letter of customer name
+
+    String initial = "U";
+
+    if (user.getName() != null &&
+        !user.getName().trim().isEmpty()) {
+
+        initial = user.getName()
+                      .trim()
+                      .substring(0, 1)
+                      .toUpperCase();
+    }
+
 
     // Handle error messages
 
@@ -63,15 +84,18 @@
 
     } else if ("invalidPhone".equals(error)) {
 
-        errorMessage = "Please enter a valid 10-digit mobile number.";
+        errorMessage =
+            "Please enter a valid 10-digit mobile number.";
 
     } else if ("emailExists".equals(error)) {
 
-        errorMessage = "This email address is already registered.";
+        errorMessage =
+            "This email address is already registered.";
 
     } else if ("updateFailed".equals(error)) {
 
-        errorMessage = "Unable to update profile. Please try again.";
+        errorMessage =
+            "Unable to update profile. Please try again.";
     }
 %>
 
@@ -85,10 +109,10 @@
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
 
-    <title>FoodHub | Edit Profile</title>
+    <title>Edit Profile | FoodHub</title>
 
     <link rel="stylesheet"
-          href="<%= contextPath %>/css/editProfile.css?v=1">
+          href="<%= contextPath %>/css/editProfile.css?v=2">
 
 </head>
 
@@ -101,28 +125,42 @@
         <a href="<%= contextPath %>/restaurants"
            class="logo">
 
-            FoodHub
+            FoodHub<span>.</span>
 
         </a>
 
-        <nav>
+        <nav class="nav-links"
+             aria-label="Main navigation">
 
             <a href="<%= contextPath %>/restaurants">
+
                 Home
+
             </a>
 
             <a href="<%= contextPath %>/myOrders">
-                My Orders
-            </a>
 
-            <a href="<%= contextPath %>/cart">
-                Cart
+                My Orders
+
             </a>
 
             <a href="<%= contextPath %>/profile"
                class="active-link">
 
-                Profile
+                My Profile
+
+            </a>
+
+            <span class="user-name">
+
+                Hi, <%= escapeHtml(user.getName()) %>
+
+            </span>
+
+            <a href="<%= contextPath %>/cart"
+               class="cart-link">
+
+                &#128722; My Carts
 
             </a>
 
@@ -135,6 +173,9 @@
 
     <main class="edit-profile-container">
 
+
+        <!-- Back Link -->
+
         <a href="<%= contextPath %>/profile"
            class="back-link">
 
@@ -143,17 +184,50 @@
         </a>
 
 
+        <!-- Page Heading -->
+
+        <div class="page-heading">
+
+            <span class="section-label">
+
+                UPDATE YOUR ACCOUNT
+
+            </span>
+
+            <h1>Edit Profile</h1>
+
+            <p>
+
+                Keep your personal information up to date.
+
+            </p>
+
+        </div>
+
+
         <!-- Edit Profile Card -->
 
-        <div class="edit-profile-card">
+        <section class="edit-profile-card">
 
-            <div class="page-heading">
 
-                <div class="profile-icon">👤</div>
+            <!-- Card Heading -->
 
-                <h1>Edit Profile</h1>
+            <div class="card-heading">
 
-                <p>Update your personal information.</p>
+                <div class="profile-avatar"
+                     aria-hidden="true">
+
+                    <%= escapeHtml(initial) %>
+
+                </div>
+
+                <div class="heading-content">
+
+                    <h2>Personal Information</h2>
+
+                    <p>Update your registered account details.</p>
+
+                </div>
 
             </div>
 
@@ -189,16 +263,33 @@
 
                 <div class="form-group">
 
-                    <label for="name">Full Name</label>
+                    <label for="name">
 
-                    <input type="text"
-                           id="name"
-                           name="name"
-                           value="<%= escapeHtml(user.getName()) %>"
-                           placeholder="Enter your full name"
-                           autocomplete="name"
-                           maxlength="100"
-                           required>
+                        Full Name
+
+                        <span class="required-mark">*</span>
+
+                    </label>
+
+                    <div class="input-wrapper">
+
+                        <span class="input-icon"
+                              aria-hidden="true">
+
+                            &#128100;
+
+                        </span>
+
+                        <input type="text"
+                               id="name"
+                               name="name"
+                               value="<%= escapeHtml(user.getName()) %>"
+                               placeholder="Enter your full name"
+                               autocomplete="name"
+                               maxlength="100"
+                               required>
+
+                    </div>
 
                 </div>
 
@@ -207,16 +298,33 @@
 
                 <div class="form-group">
 
-                    <label for="email">Email Address</label>
+                    <label for="email">
 
-                    <input type="email"
-                           id="email"
-                           name="email"
-                           value="<%= escapeHtml(user.getEmail()) %>"
-                           placeholder="Enter your email address"
-                           autocomplete="email"
-                           maxlength="100"
-                           required>
+                        Email Address
+
+                        <span class="required-mark">*</span>
+
+                    </label>
+
+                    <div class="input-wrapper">
+
+                        <span class="input-icon"
+                              aria-hidden="true">
+
+                            &#9993;
+
+                        </span>
+
+                        <input type="email"
+                               id="email"
+                               name="email"
+                               value="<%= escapeHtml(user.getEmail()) %>"
+                               placeholder="Enter your email address"
+                               autocomplete="email"
+                               maxlength="100"
+                               required>
+
+                    </div>
 
                 </div>
 
@@ -225,21 +333,39 @@
 
                 <div class="form-group">
 
-                    <label for="phone">Phone Number</label>
+                    <label for="phone">
 
-                    <input type="tel"
-                           id="phone"
-                           name="phone"
-                           value="<%= escapeHtml(user.getPhone()) %>"
-                           placeholder="Enter your mobile number"
-                           autocomplete="tel"
-                           inputmode="numeric"
-                           pattern="[6-9][0-9]{9}"
-                           maxlength="10"
-                           title="Enter a valid 10-digit Indian mobile number"
-                           required>
+                        Phone Number
 
-                    <small>
+                        <span class="required-mark">*</span>
+
+                    </label>
+
+                    <div class="input-wrapper">
+
+                        <span class="input-icon"
+                              aria-hidden="true">
+
+                            &#128222;
+
+                        </span>
+
+                        <input type="tel"
+                               id="phone"
+                               name="phone"
+                               value="<%= escapeHtml(user.getPhone()) %>"
+                               placeholder="Enter your mobile number"
+                               autocomplete="tel-national"
+                               inputmode="numeric"
+                               pattern="[6-9][0-9]{9}"
+                               maxlength="10"
+                               title="Enter a valid 10-digit Indian mobile number"
+                               aria-describedby="phoneHelp"
+                               required>
+
+                    </div>
+
+                    <small id="phoneHelp">
 
                         Enter a valid 10-digit mobile number.
 
@@ -252,8 +378,25 @@
 
                 <div class="info-message">
 
-                    If you change your email address,
-                    use your updated email for future logins.
+                    <span class="info-icon"
+                          aria-hidden="true">
+
+                        &#128274;
+
+                    </span>
+
+                    <div>
+
+                        <strong>Account Information</strong>
+
+                        <p>
+
+                            If you change your email address,
+                            use your updated email for future logins.
+
+                        </p>
+
+                    </div>
 
                 </div>
 
@@ -272,7 +415,7 @@
                     <button type="submit"
                             class="save-btn">
 
-                        Save Changes
+                        &#10003; Save Changes
 
                     </button>
 
@@ -280,7 +423,16 @@
 
             </form>
 
-        </div>
+        </section>
+
+
+        <!-- Required Field Information -->
+
+        <p class="required-note">
+
+            Fields marked with * are required.
+
+        </p>
 
     </main>
 
@@ -289,7 +441,51 @@
 
     <footer>
 
-        <p>&copy; 2026 FoodHub. All rights reserved.</p>
+        <div class="footer-content">
+
+            <div class="footer-brand">
+
+                <h2>FoodHub<span>.</span></h2>
+
+                <p>Good food, delivered.</p>
+
+            </div>
+
+            <div class="footer-links">
+
+                <a href="<%= contextPath %>/restaurants">
+
+                    Home
+
+                </a>
+
+                <a href="<%= contextPath %>/myOrders">
+
+                    My Orders
+
+                </a>
+
+                <a href="<%= contextPath %>/cart">
+
+                    My Cart
+
+                </a>
+
+                <a href="<%= contextPath %>/profile">
+
+                    My Profile
+
+                </a>
+
+            </div>
+
+        </div>
+
+        <div class="footer-bottom">
+
+            &copy; 2026 FoodHub. All rights reserved.
+
+        </div>
 
     </footer>
 

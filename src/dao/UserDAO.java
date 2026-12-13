@@ -12,8 +12,9 @@ public interface UserDAO {
 
     User getUserById(int userId);
 
-   boolean updateProfile(User user);
+    boolean updateProfile(User user);
 
-   boolean changePassword(int userId, String oldPassword,
-                       String newPassword);
+    boolean changePassword(int userId,
+                           String oldPassword,
+                           String newPassword);
 }
